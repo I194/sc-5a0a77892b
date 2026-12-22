@@ -6,7 +6,15 @@
 <meta name="claude:search" content="Курс импровизации на пианино для планшета. Три пьесы в одной тональности: левая рука, темы, вариации и переходы между пьесами, с планом на 28 занятий. Клавиатура показывает нужные клавиши, а микрофон проверяет, те ли клавиши взяты, и может ждать игрока. Piano improvisation trainer with a practice plan and microphone note checking.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Montserrat:wght@500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4358">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Семь аккордов">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Montserrat:wght@500;600;700&display=swap">
 <style>
 /* Одно цветное поле на пьесу, крупное имя аккорда слева, рисунок фразы справа, клавиатура во всю ширину внизу. */
 :root{color-scheme:dark;--field:#17607d;--deep:#0f4358;--ink:#fff;--soft:#d9e8ee;--sun:#f6c445;--red:#e2412e;--pass:#fbe6ad;--ok:#8fe0b0;--keyink:#14232b;
@@ -107,9 +115,8 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 #kb .T{background:var(--pass);color:#1d1a10}
 #kb .hit{box-shadow:inset 0 0 0 5px var(--keyink)}
 #kb .b.hit{box-shadow:inset 0 0 0 4px #fff}
-#kb .tg{box-shadow:inset 0 0 0 3px var(--keyink),inset 0 0 0 9px #fff,inset 0 0 0 11px var(--keyink);animation:wait 1.2s ease-in-out infinite}
+#kb .tg{box-shadow:inset 0 0 0 3px var(--keyink),inset 0 0 0 9px #fff,inset 0 0 0 11px var(--keyink)}
 #kb .ok{box-shadow:inset 0 0 0 6px var(--ok)}
-@keyframes wait{50%{box-shadow:inset 0 0 0 3px var(--keyink),inset 0 0 0 6px #fff,inset 0 0 0 8px var(--keyink)}}
 #kb em{font-style:normal;font-size:26px;font-weight:700;line-height:1.1}
 #kb .mid span{font-weight:700;border-bottom:3px solid var(--red)}
 @media(max-height:680px) and (min-width:900px){#kb{height:24vh}}
@@ -577,7 +584,7 @@ function mk(n, x, wd, c) {
   const b = document.createElement('button');
   b.className = c; b.style.left = x + '%'; b.style.width = wd + '%'; b.dataset.c = c;
   b.setAttribute('aria-label', NAME[n % 12] + (2 + Math.floor(n / 12)));
-  const tap = e => { e.preventDefault(); audio(); tone(n, ac.currentTime, 2.5, .5); press(n, .25); tapped(n); };
+  const tap = e => { e.preventDefault(); audio(); tone(n, ac.currentTime, 2.5, .5); press(n, .25); tapped(n); if (!playing) rest(); };
   b.addEventListener('pointerdown', tap);
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tap(e); });
   $('kb').append(b); keys[n] = b;
@@ -649,7 +656,14 @@ function audio() {
     for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < L; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3) * .25; }
     rv.buffer = ir; out.connect(comp); out.connect(rv); rv.connect(rg); rg.connect(comp); comp.connect(ac.destination);
   }
+  clearTimeout(restT);
   if (ac.state !== 'running') ac.resume();
+}
+// Звуковой движок работает, только пока есть что играть или кого слушать: иначе он зря держит звуковой тракт включённым.
+let restT = 0;
+function rest(now) {
+  clearTimeout(restT);
+  restT = setTimeout(() => { if (ac && !playing && !mic.on && ac.state === 'running') ac.suspend(); }, now ? 0 : 4000);
 }
 function str(n) {
   if (buf[n]) return buf[n];
@@ -701,7 +715,7 @@ function start() {
   hearReset(); b0 = -4; base = ac.currentTime + .15; lastT = ac.currentTime;
   for (let t = -4; t < 0; t++) ev.push({b: t, h: 'M', a: t === -4, t: t + 4, pre: 1});
   while (segs.length < 3) addSeg();
-  view(segs[0], 0, segs[1]); timer = setInterval(tick, 25); frame(); $('play').textContent = 'Стоп';
+  view(segs[0], 0, segs[1]); timer = setInterval(tick, 50); frame(); $('play').textContent = 'Стоп';
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l, () => {}); } catch (e) {}
 }
 function stopAll() {
@@ -711,6 +725,7 @@ function stopAll() {
   $('play').textContent = 'Играть';
   if (lock && lock.release) lock.release().catch(() => {});
   lock = null;
+  rest();
 }
 // приложение молчит за ту руку, которую сейчас проверяет микрофон
 const voiced = h => h === 'L' ? S.snd.L && !(mic.on && S.mode === 'left') : S.snd.R && !(mic.on && S.mode !== 'left');
@@ -739,13 +754,13 @@ function frame() {
   }
   if (figd && cur) figd.dot.setAttribute('cx', b >= 0 ? figd.X(Math.min(cur.b, b - cur.st)) : -20);
   const now = ac.currentTime;
-  if (b >= 0) { clock += now - lastT; $('run').textContent = mmss(clock); stepTime(now - lastT); }
+  if (b >= 0) { clock += now - lastT; const t = mmss(clock); if (t !== shown) $('run').textContent = shown = t; stepTime(now - lastT); }
   lastT = now;
   raf = requestAnimationFrame(frame);
 }
-let clock = 0;
+let clock = 0, shown = '';
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-function halt() { stopAll(); clock = 0; save(); }
+function halt() { stopAll(); clock = 0; shown = ''; save(); }
 function beat(t) { let h = ''; for (let i = 0; i < 4; i++) h += `<i class="${i === t ? 'on' : ''}"></i>`; $('beats').innerHTML = h; }
 
 // ---------- что на экране
@@ -849,7 +864,7 @@ function micOff() {
   if (mic.mute) { mic.an.disconnect(); mic.mute.disconnect(); mic.mute = null; }
   mic.on = false; mic.stream = mic.src = mic.an = mic.det = null; wt = null;
   $('mic').setAttribute('aria-pressed', false); $('lvl').hidden = true;
-  refresh(1);
+  refresh(1); rest();
 }
 // услышана ли группа нот с кадра since; в аккорде из трёх и больше одну ноту прощаем.
 // Обертоны ноты, взятой ниже, за ноту не считаются, если только нижняя не входит в ту же группу.
@@ -866,7 +881,8 @@ function heardGroup(ns, since, w) {
 function listenTick() {
   const d = mic.det;
   mic.an.getFloatTimeDomainData(mic.buf); d.push(mic.buf);
-  $('lvl').firstChild.style.width = Math.max(0, Math.min(100, (20 * Math.log10(d.rms + 1e-6) + 60) * 2)) + '%';
+  const lv = Math.round(Math.max(0, Math.min(100, (20 * Math.log10(d.rms + 1e-6) + 60) * 2)) / 4) * 4;
+  if (lv !== mic.lv) $('lvl').firstChild.style.width = (mic.lv = lv) + '%';
   if (playing) {
     const b = beatNow(), sp = spb();
     for (const g of segs) {
@@ -1035,12 +1051,28 @@ $('tempo').oninput = e => { if (playing) { const b = beatNow(); S.tempo = +e.tar
 $('play').onclick = () => { if (playing) { halt(); refresh(1); } else start(), hearText(); };
 $('mic').onclick = () => { if (mic.on) micOff(); else micOn(); };
 $('skip').onclick = waitNext;
-document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { halt(); refresh(1); } });
+// страницу убрали с экрана: останавливаем круг, отпускаем микрофон и звуковой движок
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  if (playing) { halt(); refresh(1); }
+  if (mic.on) micOff();
+  if (ac) rest(true);
+});
 new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentElement);
 
 build(); buildPicks();
 if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
-window.sevenChords = {S, ROUTE, DAYS, VARS, applyStep, start, halt, get wt() { return wt; }, get mic() { return mic; }, get segs() { return segs; }, get seq() { return seq; }};
+// Установленное приложение работает без сети. Где сервис-воркеры запрещены (артефакт Claude, файл с диска), это молча не срабатывает.
+try {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Шрифты загрузились раньше, чем включилось хранение: передаём их адреса, чтобы и они остались на устройстве.
+    const fonts = () => navigator.serviceWorker.ready.then(reg => reg.active && reg.active.postMessage({keep:
+      performance.getEntriesByType('resource').map(e => e.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u))})).catch(() => {});
+    if (document.readyState === 'complete') setTimeout(fonts, 2000); else addEventListener('load', () => setTimeout(fonts, 2000));
+  }
+} catch (e) {}
+window.sevenChords = {S, ROUTE, DAYS, VARS, applyStep, start, halt, get wt() { return wt; }, get mic() { return mic; }, get ac() { return ac; }, get segs() { return segs; }, get seq() { return seq; }};
 }
 </script>
 </body>

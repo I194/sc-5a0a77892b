@@ -131,10 +131,17 @@
     let sum = 0;
     for (let i = 0; i < N; i++) { const v = frame[i]; sum += v * v; re[i] = v * this.win[i]; im[i] = 0; }
     this.rms = Math.sqrt(sum / N);
-    fft(re, im);
     this.frame++;
     const L = this.hist[this.frame % HISTORY];
     this.L = L;
+    if (this.rms < this.o.silence) {
+      // Тишина: спектр не считаем вовсе. Пока никто не играет, слух почти не тратит процессор.
+      L.fill(-120);
+      this.max = -200;
+      for (let n = this.lo; n <= this.hi; n++) { const s = this.notes[n]; s.rising = false; s.level = -200; s.score = 0; }
+      return;
+    }
+    fft(re, im);
     let max = -200;
     this.pre[0] = 0;
     for (let k = 0; k < half; k++) {
@@ -155,9 +162,8 @@
       const H = this.hist[(this.frame - i + HISTORY * 8) % HISTORY];
       for (let k = 0; k < half; k++) if (H[k] > ref[k]) ref[k] = H[k];
     }
-    const quiet = this.rms < this.o.silence;
     const M = this.M;
-    for (let n = this.lo - 2; n <= this.hi + 2; n++) M[n] = quiet ? { rising: false, level: -200, sub: 0, score: 0 } : this.measure(n);
+    for (let n = this.lo - 2; n <= this.hi + 2; n++) M[n] = this.measure(n);
     for (let n = this.lo; n <= this.hi; n++) {
       const s = this.notes[n], m = M[n];
       // соседняя клавиша набрала больше: значит, взяли её
