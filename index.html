@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;paddi
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .pick{display:flex;flex-wrap:wrap;gap:4px}
 .pick button[aria-pressed=true]{background:#fff;color:var(--keyink)}
-#snd button[aria-pressed=true],#parts button[aria-pressed=true],#hints button[aria-pressed=true],#vars button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff}
+#snd button[aria-pressed=true],#lh button[aria-pressed=true],#parts button[aria-pressed=true],#hints button[aria-pressed=true],#vars button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff}
 .lab{font-size:14px;color:var(--soft);margin-right:6px}
 .grp{display:flex;flex-wrap:wrap;align-items:center}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -72,7 +72,13 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 #pdesc{font:400 17px/1.4 var(--text);margin:4px 0 0;max-width:62ch}
 #vars{margin:6px 0 0 -4px}
 #vars button{font-size:15px;padding:6px 12px}
-#vars button[aria-pressed=false],#snd button[aria-pressed=false]{color:var(--soft)}
+#vars button[aria-pressed=false],#snd button[aria-pressed=false],#lh button[aria-pressed=false]{color:var(--soft)}
+#lhgrp{margin-top:10px}
+#lhgrp .lab{flex-basis:100%;margin:0 0 2px;display:flex;align-items:center}
+#lhgrp .lab b{width:13px;height:13px;border-radius:3px;margin-right:6px;background:#74a0b1;background:color-mix(in srgb,var(--field) 60%,#fff)}
+#lh{flex-wrap:nowrap}
+#lh button{font-size:15px;padding:6px 12px;white-space:nowrap}
+@media(max-width:900px){#lh button{font-size:14px;padding:6px 9px}}
 @media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
 
 /* круг, управление */
@@ -131,6 +137,9 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 #kb .mid span{font-weight:700;border-bottom:3px solid var(--red)}
 @media(max-height:680px) and (min-width:900px){#kb{height:24vh}}
 @media(max-height:790px) and (min-width:900px){#fig{height:76px}#fig.lh{height:132px}header,#today{padding-block:3px}.ctl{padding-bottom:4px}}
+/* низкий экран (браузер с панелями): подпись ступеней в одну строку с кнопками, аккорд мельче */
+@media(max-height:790px) and (min-width:900px){#lhgrp{margin-top:2px;flex-wrap:nowrap}#lhgrp .lab{flex-basis:auto;margin:0 10px 0 0;white-space:nowrap}#now{font-size:64px}#nx{margin-top:4px}}
+@media(max-height:720px) and (min-width:900px){#now{font-size:52px}#lhgrp{margin-top:0}}
 @media(max-width:900px){#kb button{font-size:12px}#kb em{font-size:17px}}
 
 /* курс */
@@ -180,6 +189,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <div id="now"></div>
 <div id="nx"><div id="beats" aria-hidden="true"></div><div id="next"></div></div>
 <div id="hear" role="status"></div>
+<div class="grp" id="lhgrp"><span class="lab"><b></b>Левой играть</span><div class="pick" id="lh" role="group" aria-label="Что играет левая рука"></div></div>
 </div>
 <div>
 <svg id="fig" role="img" aria-label="Рисунок фразы: по горизонтали время, по вертикали высота"></svg>
@@ -213,6 +223,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <div id="courseIn">
 <p>Иди так быстро, как получается. Шаг закрыт, когда задание получается: жми «Получается, дальше». Минуты — потолок: дошёл до них — шаг закрывается сам. За день можно пройти несколько занятий.</p>
 <p>Цель — играть спокойно, с закрытыми глазами и в удовольствие: левая рука идёт сама, правая изредка добавляет ноту или фразу. Заучивать пьесы целиком не нужно. Из каждой берёшь круг левой руки и пару узнаваемых фраз, остальное играешь своё. Нотной записи здесь нет намеренно.</p>
+<p>У левой руки три ступени. «Бас» — одна нижняя нота на аккорд; по ней слышно, куда ведёт музыка, например A → D → G → C. «Аккорды» — три клавиши разом. «Как в записи» — весь рисунок из оригинала. Тяга — в басу: когда слышишь её, аккорды уже не зубрёжка.</p>
 <p>Круг — цепочка аккордов, которая повторяется. Такт — одна её клетка: нажми на неё, и повторяться будет только она.</p>
 <p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; галочка после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
 <p>Все три пьесы перенесены в до мажор и ля минор. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Так почти всё лежит на белых клавишах, и из пьесы в пьесу можно переходить без остановки. Клавиша C4 с красной чертой — середина клавиатуры.</p>
@@ -220,7 +231,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js?v=202612221551"></script>
+<script src="listen.js?v=202612222234"></script>
 <script>
 'use strict';
 {
@@ -349,6 +360,8 @@ const ROUTE = {
       {n: NM.rain, cells: [RAIN.a, RAIN.e, RAIN.g, RAIN.d, RAIN.a, RAIN.e, RAIN.g, RAIN.d]}, {n: 'Мост', cells: [MX.g7, BY.c5]}]}}}
 };
 const MODES = [['left', 'Левая рука'], ['theme', 'Тема'], ['vars', 'Вариации'], ['free', 'Свободно']];
+const LHS = [['bass', 'Бас'], ['simple', 'Аккорды'], ['full', 'Как в записи']];
+const LHTXT = {bass: 'Одна нижняя нота на аккорд, держи до смены. В ней вся тяга: слушай, куда ведёт.', simple: 'Три клавиши разом, один раз на аккорд. Вся рука переезжает с аккорда на аккорд.'};
 const HINT = ['Клавиши', 'Аккорд', 'Вслепую'];
 const TIPS = [
   'Становись на жёлтые, задевай красные и сползай с них. Оставляй паузы.',
@@ -371,15 +384,15 @@ const WEEKS = [
 const DAYS = [
   {t: 'Bygone Days: бас и аккорд', s: [
     st(3, 'Послушать', 'Нажми «Играть» и послушай круг с темой. Руки на коленях.', 'by', 'theme', 'theme', 0),
-    st(10, 'Левая рука', 'Считай по точкам под аккордом: раз, два, три, четыре. Нижние ноты на раз и на три; потом добавь между ними аккорд.', 'by', 'theme', 'left', 0),
+    st(10, 'Левая рука', '«Бас» → «Аккорды» → «Как в записи». Переключай, когда станет легко. В записи считай по точкам под аккордом: нижние ноты на раз и на три, между ними аккорд.', 'by', 'theme', 'left', 0),
     st(5, 'Одна нота', 'Левая продолжает. Правой бери одну жёлтую клавишу на такт и слушай, как она ложится на аккорд.', 'by', 'theme', 'free', 0)]},
   {t: 'Sixth Station: три ноты вверх', s: [
     st(4, 'Повтор', 'Круг Bygone Days левой рукой.', 'by', 'theme', 'left', 0),
-    st(10, 'Левая рука', 'Три ноты вверх, четвёртая повисает. После неё ничего не делай до следующего аккорда.', 'six', 'theme', 'left', 0),
+    st(10, 'Левая рука', '«Бас» → «Аккорды» → «Как в записи». Переключай, когда станет легко. В записи: три ноты вверх, четвёртая повисает. Дальше ничего до следующего аккорда.', 'six', 'theme', 'left', 0),
     st(5, 'Одна нота', 'В тишине после четвёртой ноты ставь правой одну жёлтую.', 'six', 'theme', 'free', 0)]},
   {t: 'Raining: одна форма руки', s: [
     st(4, 'Повтор', 'Круг Sixth Station левой рукой.', 'six', 'theme', 'left', 0),
-    st(10, 'Левая рука', 'Рука стоит одной формой и переезжает с аккорда на аккорд. Нижняя нота, три клавиши разом, средняя из них.', 'rain', 'theme', 'left', 0),
+    st(10, 'Левая рука', '«Бас» → «Аккорды» → «Как в записи». Переключай, когда станет легко. В записи рука стоит одной формой: нижняя нота, три клавиши разом, средняя из них.', 'rain', 'theme', 'left', 0),
     st(5, 'Одна нота', 'Правой одна жёлтая на аккорд. На Gm7 попробуй чёрную.', 'rain', 'theme', 'free', 0)]},
   {t: 'Bygone Days: подъём', s: [
     st(5, 'По названиям', 'Круг Bygone Days левой. Клавиши погашены, смотри только на название аккорда.', 'by', 'theme', 'left', 1),
@@ -484,7 +497,7 @@ const DAYS = [
 ];
 
 // ---------- состояние
-const S = {route: 'by', part: {by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', hint: 0, pool: ['skel', 'oct'], turn: false,
+const S = {route: 'by', part: {by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', lh: 'bass', hint: 0, pool: ['skel', 'oct'], turn: false,
   tempo: 60, snd: {L: true, R: true, M: true}, day: 0, step: 0, done: {}, secs: {}, seen: false};
 try {
   const old = JSON.parse(localStorage.getItem('seven-chords') || '{}');
@@ -493,6 +506,7 @@ try {
   Object.assign(S, JSON.parse(localStorage.getItem('seven-chords-2') || '{}'));
 } catch (e) {}
 if (!ROUTE[S.route]) S.route = 'by';
+if (!LHS.some(x => x[0] === S.lh)) S.lh = 'bass';
 for (const r in ROUTE) if (!ROUTE[r].parts[S.part[r]]) S.part[r] = Object.keys(ROUTE[r].parts)[0];
 if (!DAYS[S.day]) S.day = 0;
 if (!DAYS[S.day].s[S.step]) S.step = 0;
@@ -568,27 +582,48 @@ function melody(it, pass, vr) {
 }
 // что должен сыграть человек в этой клетке: группы нот, которые берутся разом
 function targets(c, ns) {
-  const left = S.mode === 'left', src = left ? c.lh : ns, out = [];
+  const left = S.mode === 'left', lh = lhOf(c), src = left ? lh : ns, out = [];
   src.forEach(o => {
     const g = out[out.length - 1];
     if (g && Math.abs(g.t - o.t) < 1e-6) g.ns.push(o.n); else out.push({t: o.t, ns: [o.n], hit: false, miss: false, open: 0});
   });
   // w: что в тот же миг берёт другая рука. Её обертоны от самой ноты на слух не отличить.
-  out.forEach(g => { g.w = left ? [] : c.lh.filter(o => Math.abs(o.t - g.t) < 1e-6).map(o => o.n); });
+  out.forEach(g => { g.w = left ? [] : lh.filter(o => Math.abs(o.t - g.t) < 1e-6).map(o => o.n); });
   return out;
 }
 // Левая рука в клетке: группы нот, которые берутся разом, по порядку. Номера идут через всю клетку.
 // Если вторая половина клетки повторяет первую, номера идут заново: рисунок один и тот же.
 function lhGroups(c) {
-  if (c.lg) return c.lg;
+  c.lgs = c.lgs || {};
+  if (c.lgs[S.lh]) return c.lgs[S.lh];
   const gs = [];
-  c.lh.forEach(o => { const g = gs[gs.length - 1]; if (g && Math.abs(g.t - o.t) < 1e-6) { g.ns.push(o.n); g.os.push(o); } else gs.push({t: o.t, ns: [o.n], os: [o]}); });
+  lhOf(c).forEach(o => { const g = gs[gs.length - 1]; if (g && Math.abs(g.t - o.t) < 1e-6) { g.ns.push(o.n); g.os.push(o); } else gs.push({t: o.t, ns: [o.n], os: [o]}); });
   const h = gs.length / 2;
-  const again = gs.length > 2 && gs.length % 2 === 0 && gs.slice(0, h).every((g, i) => Math.abs(gs[i + h].t - g.t - c.b / 2) < 1e-6 && gs[i + h].ns.join() === g.ns.join());
+  const again = gs.length >= 2 && gs.length % 2 === 0 && gs.slice(0, h).every((g, i) => Math.abs(gs[i + h].t - g.t - c.b / 2) < 1e-6 && gs[i + h].ns.join() === g.ns.join());
   gs.forEach((g, i) => { g.i = (again ? i % h : i) + 1; });
-  return c.lg = gs;
+  return c.lgs[S.lh] = gs;
 }
 const checking = () => S.mode !== 'free';
+// Ступени левой руки. «Бас»: нижняя нота, с которой в записи начинается аккорд. «Простые аккорды»: трезвучие
+// от основного тона, в октаве под средней C. И то и другое берётся раз на аккорд и ещё раз через каждые
+// четыре доли, если аккорд длиннее. «Как в записи»: рисунок, снятый с записи.
+function lhOf(c) {
+  const k = S.lh;
+  if (k === 'full') return c.lh;
+  c.alt = c.alt || {};
+  if (c.alt[k]) return c.alt[k];
+  const out = [];
+  c.subs.forEach(s => {
+    let ns;
+    if (k === 'bass') {
+      const own = c.lh.filter(o => o.t >= s.t - 1e-6 && o.t < s.t + s.b - 1e-6);
+      if (!own.length) return;
+      ns = [Math.min(...own.filter(o => Math.abs(o.t - own[0].t) < 1e-6).map(o => o.n))];
+    } else { const t = CHORD[s.n].t.slice(0, 3), r = 7 + (t[0] + 5) % 12; ns = t.map(p => r + (p - t[0] + 12) % 12); }
+    for (let t = s.t; t < s.t + s.b - 1e-6; t += 4) ns.forEach(n => out.push({t, n, d: Math.min(4, s.t + s.b - t), sz: ns.length}));
+  });
+  return c.alt[k] = out;
+}
 
 // ---------- клавиатура
 const keys = {};
@@ -635,7 +670,7 @@ function paint(g, si) {
     if (!gs.length) gs = lhGroups(c);
     gs.forEach(q => q.ns.forEach(n => { keys[n].classList.add('L'); at[n] = at[n] || []; if (!at[n].includes(q.i)) at[n].push(q.i); }));
     for (const n in at) ord[n] = at[n].slice(0, 2).join('\n');
-    const top = Math.max(...c.lh.map(o => o.n));
+    const top = Math.max(...lhOf(c).map(o => o.n));
     if (S.mode === 'free') {
       for (let n = Math.max(top + 1, 24); n <= HI; n++) { const k = kind(sub.n, n); if (k !== 'T') keys[n].classList.add(k); }
     } else if (S.mode !== 'left') {
@@ -673,7 +708,7 @@ function fig(ns, beats) {
 function figL(c) {
   const s = $('fig'); s.replaceChildren(); figd = null;
   if (S.hint === 2) return;
-  const Wd = s.clientWidth, H = s.clientHeight, ps = [...new Set(c.lh.map(o => o.n))].sort((a, b) => a - b);
+  const Wd = s.clientWidth, H = s.clientHeight, ps = [...new Set(lhOf(c).map(o => o.n))].sort((a, b) => a - b);
   const r = Wd < 520 || innerWidth >= 900 ? 6 : 8, top = 36 + r, bot = H - 8 - r, step = Math.min(18, (bot - top) / Math.max(1, ps.length - 1));
   const mid = (top + bot) / 2, X = t => 18 + t / c.b * (Wd - 36), Y = n => mid + ((ps.length - 1) / 2 - ps.indexOf(n)) * step;
   const el = (t, a, to) => { const e = document.createElementNS(SV, t); for (const k in a) e.setAttribute(k, a[k]); (to || s).append(e); return e; };
@@ -746,11 +781,11 @@ function addSeg() {
   const g = {k, it, c, b: c.b, st: st0, pass, vr, yours, ns: melody(it, pass, vr)};
   g.tg = checking() ? targets(c, g.ns) : [];
   segs.push(g);
-  const low = Math.min(...c.lh.map(o => o.n));
+  const lh = lhOf(c), low = Math.min(...lh.map(o => o.n));
   // Правая педаль: нота звучит до смены аккорда, даже если клавишу уже отпустили (p — сколько долей она звучит).
   // Громкость рук подобрана по расчёту слышимой громкости: мелодия чуть выше аккорда, бас рядом с ней.
   const ped = o => { const sub = chordAt(c, o.t); return Math.max(o.d, sub.t + sub.b - o.t); };
-  c.lh.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'L', v: o.sz > 1 ? .34 : o.n === low ? .7 : .5}));
+  lh.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'L', v: o.sz > 1 ? (S.lh === 'simple' ? .42 : .34) : o.n === low ? .7 : .5}));
   g.ns.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'R', v: .42, q: yours}));
   for (let t = 0; t < c.b; t++) ev.push({b: st0 + t, h: 'M', a: t % 4 === 0, t: t % 4});
   ev.sort((x, y) => x.b - y.b);
@@ -828,7 +863,7 @@ function view(g, si, nx, sameCell) {
   if (left) figL(c); else fig(melodic ? g.ns : null, c.b);
   g.tg.forEach((t, i) => { if (t.hit && (melodic || left)) ring(i); });
   let name, desc;
-  if (S.mode === 'left') { name = 'Левая рука'; desc = c.l || P.lh; }
+  if (S.mode === 'left') { name = 'Левая рука'; desc = LHTXT[S.lh] || c.l || P.lh; }
   else if (S.mode === 'free') { name = 'Свободно'; const tips = S.hint ? TIPS.filter(t => !/жёлт|красн/.test(t)) : TIPS; desc = tips[(tip0 + g.pass) % tips.length]; }
   else if (g.yours) { name = 'Твой круг'; desc = S.mode === 'theme' ? 'Правая рука приложения молчит. Сыграй тему сам.' : 'Правая рука приложения молчит. Ответь своей вариацией.'; }
   else if (S.mode === 'theme') { name = blk.n || P.n; desc = c.w || (g.ns.length ? '' : 'Здесь мелодия молчит.'); }
@@ -1079,7 +1114,7 @@ function buildPicks() {
 }
 function refresh(re) {
   save(); document.documentElement.dataset.route = S.route;
-  mark('routes', k => k === S.route); mark('parts', k => k === S.part[S.route]); mark('modes', k => k === S.mode); mark('hints', k => +k === S.hint);
+  mark('routes', k => k === S.route); mark('parts', k => k === S.part[S.route]); mark('modes', k => k === S.mode); mark('hints', k => +k === S.hint); mark('lh', k => k === S.lh);
   mark('snd', k => S.snd[k]); mark('vars', k => S.pool.includes(k));
   const melodic = S.mode === 'theme' || S.mode === 'vars';
   $('vars').style.display = S.mode === 'vars' ? '' : 'none';
@@ -1097,6 +1132,7 @@ function refresh(re) {
 group('routes', Object.entries(ROUTE).map(([k, r]) => [k, r.n]), k => { halt(); S.route = k; pin = null; build(); buildPicks(); refresh(1); });
 group('modes', MODES, k => { S.mode = k; refresh(1); });
 group('hints', HINT.map((t, i) => [i, t]), k => { S.hint = +k; refresh(1); });
+group('lh', LHS, k => { S.lh = k; refresh(1); });
 group('snd', [['L', 'Левая'], ['R', 'Правая'], ['M', 'Метроном']], k => { S.snd[k] = !S.snd[k]; refresh(); });
 group('vars', Object.entries(VARS).map(([k, v]) => [k, v.n]), k => {
   if (S.pool.includes(k)) { if (S.pool.length > 1) S.pool = S.pool.filter(x => x !== k); } else S.pool = S.pool.concat(k);
@@ -1115,7 +1151,7 @@ new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentEleme
 build(); buildPicks();
 if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-22 15:51';
+const BUILD = '2026-12-22 22:34';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
@@ -1152,7 +1188,7 @@ try {
     if (document.readyState === 'complete') setTimeout(fonts, 2000); else addEventListener('load', () => setTimeout(fonts, 2000));
   }
 } catch (e) {}
-window.sevenChords = {S, ROUTE, DAYS, VARS, applyStep, start, halt, get wt() { return wt; }, get mic() { return mic; }, get ac() { return ac; }, get segs() { return segs; }, get seq() { return seq; }};
+window.sevenChords = {S, ROUTE, DAYS, VARS, applyStep, start, halt, lhOf, lhGroups, get wt() { return wt; }, get mic() { return mic; }, get ac() { return ac; }, get segs() { return segs; }, get seq() { return seq; }};
 }
 </script>
 </body>
