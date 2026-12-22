@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Семь аккордов</title>
+<meta name="claude:search" content="Курс импровизации на пианино для планшета. Три пьесы в одной тональности: левая рука, темы, вариации и переходы между пьесами, с планом на 28 занятий. Клавиатура показывает нужные клавиши, а микрофон проверяет, те ли клавиши взяты, и может ждать игрока. Piano improvisation trainer with a practice plan and microphone note checking.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+/* Одно цветное поле на пьесу, крупное имя аккорда слева, рисунок фразы справа, клавиатура во всю ширину внизу. */
+:root{color-scheme:dark;--field:#17607d;--deep:#0f4358;--ink:#fff;--soft:#d9e8ee;--sun:#f6c445;--red:#e2412e;--pass:#fbe6ad;--ok:#8fe0b0;--keyink:#14232b;
+--display:Montserrat,"Helvetica Neue",Arial,sans-serif;--text:Lora,Georgia,serif}
+:root[data-route="six"]{--field:#3a7a72;--deep:#25554f;--soft:#dcebe8}
+:root[data-route="rain"]{--field:#474d63;--deep:#2f3447;--soft:#e0e2ea}
+:root[data-route="mix"]{--field:#6a5062;--deep:#493644;--soft:#ecdfe7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:500 16px/1.4 var(--display);transition:background .5s;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%;display:grid;grid-template-rows:auto auto auto minmax(160px,1fr) auto auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:8px 14px;border-radius:8px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:4px}
+.pick button[aria-pressed=true]{background:#fff;color:var(--keyink)}
+#snd button[aria-pressed=true],#parts button[aria-pressed=true],#hints button[aria-pressed=true],#vars button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff}
+.lab{font-size:14px;color:var(--soft);margin-right:6px}
+.grp{display:flex;flex-wrap:wrap;align-items:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* шапка: пьесы и курс */
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:6px 20px;background:var(--deep);transition:background .5s}
+#routes button{font-weight:600}
+#courseBtn{font-weight:600;border:2px solid rgba(255,255,255,.5)}
+
+/* занятие на сегодня */
+#today{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:6px 20px;background:rgba(0,0,0,.16)}
+#steps button{position:relative;overflow:hidden;font-size:15px;font-weight:600;padding:6px 12px;background:rgba(255,255,255,.1);text-align:left;line-height:1.2}
+#steps button::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:rgba(255,255,255,.18)}
+#steps button[aria-pressed=true]{background:#fff}
+#steps button[aria-pressed=true]::before{background:rgba(20,35,43,.12)}
+#steps button span{position:relative}
+#steps small{position:relative;display:block;font-size:13px;font-weight:500;opacity:.85}
+#steps button.done small::after{content:" ✓"}
+#stepText{margin:0;font:400 16px/1.35 var(--text);max-width:68ch}
+#stepDone{background:#fff;color:var(--keyink);font-weight:700}
+@media(max-width:760px){#today{grid-template-columns:minmax(0,1fr)}}
+
+/* что играем и как подсказывать */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:6px 20px 0}
+#turn{border:2px solid rgba(255,255,255,.5);padding:6px 12px}
+#turn[aria-pressed=true]{background:#fff;color:var(--keyink);border-color:#fff}
+
+main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px;padding:6px 20px;align-items:center}
+#now{font-size:clamp(44px,7.4vw,92px);line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+#nx{display:flex;align-items:center;gap:16px;margin-top:10px;min-height:34px}
+#next{font-size:26px;font-weight:600;white-space:nowrap}
+#beats{display:flex;gap:8px;flex:none}
+#beats i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25)}
+#beats i.on{background:var(--sun)}
+#fig{width:100%;height:clamp(84px,15vh,170px);display:block}
+#pname{font-size:21px;font-weight:700;line-height:1.2;margin:6px 0 0}
+#pdesc{font:400 17px/1.4 var(--text);margin:4px 0 0;max-width:62ch}
+#vars{margin:6px 0 0 -4px}
+#vars button{font-size:15px;padding:6px 12px}
+#vars button[aria-pressed=false],#snd button[aria-pressed=false]{color:var(--soft)}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
+
+/* круг, управление */
+#striprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:0 20px 6px}
+#parts button{font-size:15px;padding:6px 12px}
+#strip{flex:1 1 420px;display:flex;gap:3px;align-items:stretch}
+#blk{align-self:center;font-size:14px;color:var(--soft);margin-right:6px;white-space:nowrap}
+#strip button{background:var(--deep);border-radius:4px;padding:4px 2px;text-align:center;font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap;min-height:44px}
+#strip.tight button{font-size:13px;letter-spacing:-.02em}
+@media(max-width:900px){#strip button{font-size:13px;letter-spacing:-.02em}}
+#strip button.cur{background:#fff;color:var(--keyink)}
+#strip button.pin{box-shadow:inset 0 0 0 4px var(--sun)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:0 20px 8px}
+#play{background:var(--red);font-weight:700;font-size:18px;min-width:120px;min-height:50px}
+#run{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;line-height:1.1;min-width:58px}
+#mic{border:2px solid rgba(255,255,255,.5);font-weight:600;min-height:50px;min-width:196px;display:flex;align-items:center;justify-content:center;gap:8px}
+#mic[aria-pressed=true]{background:#fff;color:var(--keyink);border-color:#fff}
+#mic i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4)}
+#mic[aria-pressed=true] i{background:var(--red)}
+#lvl{display:inline-block;width:44px;height:6px;border-radius:3px;background:rgba(20,35,43,.2);overflow:hidden}
+#lvl b{display:block;height:100%;width:0;background:var(--keyink)}
+#hear{font-size:18px;font-weight:600;line-height:1.3;margin-top:8px;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hear.long{white-space:normal;font-size:15px;font-weight:500}
+#skip{border:2px solid rgba(255,255,255,.5);padding:6px 12px;font-size:15px}
+#lvl[hidden]{display:none}
+@media(min-width:900px){#skip[hidden]{display:block;visibility:hidden}}
+#tempo{width:140px;accent-color:var(--sun);height:44px;vertical-align:middle}
+#bpm{display:inline-block;min-width:40px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:8px}
+#snd button{font-size:15px;padding:6px 12px}
+
+/* клавиатура */
+.key{display:flex;gap:4px 16px;font-size:13px;flex-wrap:wrap;padding:0 20px 5px}
+.key b{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+#kb{position:relative;height:clamp(140px,min(27vh,24vw),250px);background:#0b1216;touch-action:none;overflow:hidden}
+#kb button{position:absolute;top:0;margin:0;padding:0 0 6px;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;touch-action:none;font-size:16px;font-weight:600;line-height:1.2}
+#kb .w{height:100%;background:#fbfaf6;color:#5c676d;border-radius:0 0 6px 6px;border:1px solid #0b1216;border-top:0}
+#kb .b{height:60%;background:#1a2126;color:#fff;border-radius:0 0 5px 5px;z-index:2;font-size:13px}
+#kb .L{background:#74a0b1;background:color-mix(in srgb,var(--field) 60%,#fff);color:var(--keyink)}
+#kb .S{background:var(--sun);color:#1d1a10}
+#kb .K{background:var(--red);color:#fff}
+#kb .T{background:var(--pass);color:#1d1a10}
+#kb .hit{box-shadow:inset 0 0 0 5px var(--keyink)}
+#kb .b.hit{box-shadow:inset 0 0 0 4px #fff}
+#kb .tg{box-shadow:inset 0 0 0 3px var(--keyink),inset 0 0 0 9px #fff,inset 0 0 0 11px var(--keyink);animation:wait 1.2s ease-in-out infinite}
+#kb .ok{box-shadow:inset 0 0 0 6px var(--ok)}
+@keyframes wait{50%{box-shadow:inset 0 0 0 3px var(--keyink),inset 0 0 0 6px #fff,inset 0 0 0 8px var(--keyink)}}
+#kb em{font-style:normal;font-size:26px;font-weight:700;line-height:1.1}
+#kb .mid span{font-weight:700;border-bottom:3px solid var(--red)}
+@media(max-height:680px) and (min-width:900px){#kb{height:24vh}}
+@media(max-height:720px) and (min-width:900px){#fig{height:76px}header,#today{padding-block:3px}.ctl{padding-bottom:4px}}
+@media(max-width:900px){#kb button{font-size:12px}#kb em{font-size:17px}}
+
+/* курс */
+dialog{width:min(980px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:14px;padding:0;background:var(--deep);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(5,12,16,.6)}
+#courseIn{padding:0 24px 24px;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column}
+#weeks{order:-1;margin-bottom:16px}
+#weeks>div:first-child h3{margin-top:0}
+#courseTop h2{font-size:24px;margin:0;font-weight:700}
+#courseIn p{font:400 16px/1.45 var(--text);margin:0 0 8px;max-width:76ch}
+#courseIn h3{font-size:17px;margin:18px 0 0;font-weight:700}
+#courseIn h3 span{font:400 16px var(--text);color:var(--soft);margin-left:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.days button{background:rgba(255,255,255,.1);text-align:left;padding:8px 10px;font-size:13px;line-height:1.25;min-height:76px;display:flex;flex-direction:column;gap:2px}
+.days button b{font-size:17px}
+.days button.done b::after{content:" ✓";color:var(--ok)}
+.days button[aria-pressed=true]{background:#fff;color:var(--keyink)}
+@media(max-width:760px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#courseTop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px 10px;flex:none}
+#courseClose{border:2px solid rgba(255,255,255,.5);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+<h1 class="vh">Семь аккордов</h1>
+<div class="pick" id="routes" role="group" aria-label="Пьеса"></div>
+<button id="courseBtn" aria-haspopup="dialog"></button>
+</header>
+
+<section id="today" aria-label="Текущее занятие">
+<div class="pick" id="steps" role="group" aria-label="Шаги занятия"></div>
+<p id="stepText"></p>
+<button id="stepDone">Получается, дальше</button>
+</section>
+
+<div class="bar">
+<div class="pick" id="modes" role="group" aria-label="Что играем"></div>
+<button id="turn" aria-pressed="false">По очереди</button>
+<div class="grp"><span class="lab">Подсказки</span><div class="pick" id="hints" role="group" aria-label="Подсказки"></div></div>
+</div>
+
+<main>
+<div>
+<div id="now"></div>
+<div id="nx"><div id="beats" aria-hidden="true"></div><div id="next"></div></div>
+<div id="hear" role="status"></div>
+</div>
+<div>
+<svg id="fig" role="img" aria-label="Рисунок фразы: по горизонтали время, по вертикали высота"></svg>
+<p id="pname"></p>
+<p id="pdesc"></p>
+<div class="pick" id="vars" role="group" aria-label="Вариации"></div>
+</div>
+</main>
+
+<div>
+<div id="striprow">
+<div class="pick" id="parts" role="group" aria-label="Часть"></div>
+<div id="strip" role="group" aria-label="Круг. Нажми на такт, чтобы повторять только его"></div>
+</div>
+<div class="ctl">
+<div class="grp" style="gap:12px"><button id="play">Играть</button><div id="run">0:00</div></div>
+<div class="grp" style="gap:10px"><button id="mic" aria-pressed="false"><i></i>Микрофон<span id="lvl" hidden><b></b></span></button><button id="skip" hidden>Пропустить</button></div>
+<div class="grp"><label class="lab" for="tempo">Темп</label><input type="range" id="tempo" min="40" max="100" step="5" value="60"><span id="bpm"></span></div>
+<div class="grp"><span class="lab">Звук</span><div class="pick" id="snd" role="group" aria-label="Звук приложения"></div></div>
+</div>
+</div>
+
+<div>
+<div class="key"><span><b style="background:#74a0b1;background:color-mix(in srgb,var(--field) 60%,#fff)"></b>левая рука</span><span><b style="background:var(--sun)"></b>опора: на ней можно стоять</span><span><b style="background:var(--red)"></b>неустойчивая: тянет на соседнюю опору</span><span><b style="background:var(--pass)"></b>проходная: на ней не стой</span></div>
+<div id="kb"></div>
+</div>
+</div>
+
+<dialog id="course" aria-labelledby="courseH">
+<div id="courseTop"><h2 id="courseH">Курс: 28 занятий</h2><button id="courseClose">Закрыть</button></div>
+<div id="courseIn">
+<p>Иди так быстро, как получается. Шаг закрыт, когда задание получается: жми «Получается, дальше». Минуты — потолок: дошёл до них — шаг закрывается сам. За день можно пройти несколько занятий.</p>
+<p>Нотной записи здесь нет нарочно: ты учишь три круга левой руки, три темы и способы их менять, а потом складываешь из этого свою игру. Круг — цепочка аккордов, которая повторяется. Такт — одна её клетка: нажми на неё, и повторяться будет только она.</p>
+<p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; галочка после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
+<p>Все три пьесы перенесены в до мажор и ля минор. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Так почти всё лежит на белых клавишах, и из пьесы в пьесу можно переходить без остановки. Клавиша C4 с красной чертой — середина клавиатуры.</p>
+<div id="weeks"></div>
+</div>
+</dialog>
+
+<script src="listen.js"></script>
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id);
+
+// ---------- ноты. n = полутоны от C2; клавиатура E2..G6
+const LO = 4, HI = 55, MIDI0 = 36;
+const PC = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
+const acc = s => s === '#' ? 1 : s === 'b' ? -1 : 0;
+const N = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return PC[m[1]] + acc(m[2]) + 12 * (m[3] - 2); };
+const pc = s => (PC[s[0]] + acc(s[1]) + 12) % 12;
+const NAME = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
+const show = s => s.replace(/([A-G])b/g, '$1♭').replace(/#/g, '♯');
+// неразрывный пробел после однобуквенных слов и перед одиночной буквой ноты: строка не рвётся на них
+const nb = s => s.replace(/(^|[\s«(])([вксиаоуВКСИАОУ]) /g, '$1$2\u00a0').replace(/ (?=[A-G][♯♭]?(?:[\s,.:;]|$))/g, '\u00a0').replace(/всё ещё/g, 'всё\u00a0ещё');
+
+// аккорд: опоры | цветная нота (вторая ступень над основным тоном, тянет вниз)
+const CHORD = {};
+Object.entries({
+  'Fmaj7':'F A C E|G', 'G/F':'G B D F|A', 'Em7':'E G B D|A', 'Am7':'A C E G|B', 'Dm7':'D F A C|E', 'G7':'G B D F|A',
+  'Cmaj7':'C E G B|D', 'C7':'C E G Bb|D', 'E7':'E G# B D|F', 'Bbmaj7':'Bb D F A|C', 'F/A':'F A C|G', 'C6':'C E G A|D',
+  'Am add9':'A C E|B', 'Fmaj7/A':'F A C E|B', 'F6':'F A C D|G', 'G':'G B D|C', 'E':'E G# B|C', 'Gm7':'G Bb D F|A',
+  'F7':'F A C Eb|G', 'Bb6':'Bb D F G|C', 'D7sus4':'D G A C|E', 'G/B':'G B D|C'
+}).forEach(([k, v]) => { const [t, c] = v.split('|'); CHORD[k] = {t: t.split(' ').map(pc), k: c.split(' ').map(pc)}; });
+const kind = (ch, n) => CHORD[ch].k.includes(n % 12) ? 'K' : CHORD[ch].t.includes(n % 12) ? 'S' : 'T';
+
+// события: «доля ноты… длительность», доли считаются с единицы
+function evs(str) {
+  const out = [];
+  if (str) str.split(',').forEach(p => {
+    const a = p.trim().split(/\s+/), t = +a[0] - 1, d = +a[a.length - 1], ns = a.slice(1, -1);
+    ns.forEach(s => out.push({t, n: N(s), d, sz: ns.length}));
+  });
+  return out.sort((x, y) => x.t - y.t || x.n - y.n);
+}
+// клетка: аккорды «имя:доли|имя:доли», левая рука, мелодия из записи, слова о ней
+function cell(ch, lh, m, w) {
+  let t = 0;
+  const subs = ch.split('|').map(s => { const [n, b] = s.split(':'); const o = {n, b: +(b || 4), t}; t += o.b; return o; });
+  return {subs, b: t, lh: evs(lh), m: evs(m), w: w || ''};
+}
+const chordAt = (c, t) => c.subs.find(s => t < s.t + s.b - 1e-6) || c.subs[c.subs.length - 1];
+const subAt = (c, t) => Math.max(0, c.subs.indexOf(chordAt(c, t)));
+
+// ---------- три пьесы, снятые с записей и перенесённые в до мажор / ля минор
+const stride = (b1, ch, b2) => `1 ${b1} 2, 2 ${ch} 1, 3 ${b2} 2, 4 ${ch} 1`;
+const BY = {
+  c1: cell('Fmaj7', stride('F2', 'A3 C4 E4', 'C3'), '1 E5 1.5, 2.5 E5 .5, 3 E5 .5, 3.5 F5 .75, 4.25 D5 .5, 4.75 C5 .25', 'Одна нота три раза, шаг вверх и спуск. Вся тема вырастает из этого такта.'),
+  c2: cell('G/F', stride('F2', 'G3 B3 D4', 'G2'), '1 D5 2.75, 4 G4 .25, 4.25 B4 .25, 4.5 C5 .5', 'Длинная нота. В конце три быстрые ведут в следующий такт.'),
+  c3: cell('Em7', stride('E2', 'G3 B3 D4', 'B2'), '1 D5 .5, 1.5 D5 1, 2.5 D5 .5, 3 D5 .5, 3.5 E5 .75, 4.25 C5 .5, 4.75 B4 .25', 'Первый такт ещё раз, на ступень ниже.'),
+  c4: cell('Am7:2|Dm7:1|G7:1', '1 A2 2, 2 G3 C4 E4 1, 3 D3 A3 C4 1, 4 G2 G3 B3 1', '1 A4 1, 2 B4 .5, 2.5 C5 .5, 3 D5 1, 4 B4 .5, 4.5 A4 .5', 'Вверх по ступеням до D и назад. Под этим тактом три аккорда.'),
+  c5: cell('Cmaj7:2|C7:2', '1 C3 2, 2 G3 B3 E4 1, 3 C3 2, 4 G3 Bb3 E4 1', '1 B4 1.5, 4 E5 .5, 4.5 D5 .5', 'Дом. Две последние ноты зовут тему обратно.'),
+  r1: cell('Dm7', stride('D3', 'F3 A3 C4', 'A2'), '1 G5 .75, 1.75 F5 .5, 2.25 F5 .25, 2.5 E5 .5, 3 F5 1, 4 F5 .25, 4.25 G5 .25, 4.5 A5 .5', 'Фигура качается вокруг одной ноты и в конце делает три шага вверх.'),
+  r2: cell('Em7', stride('E3', 'G3 B3 D4', 'B2'), '1 A5 .5, 1.5 G5 .75, 2.25 G5 .5, 2.75 F#5 .25, 3 G5 1, 4 G5 .25, 4.25 A5 .25, 4.5 B5 .5', 'Та же фигура на ступень выше. Чёрная F♯ только задевается.'),
+  r3: cell('Fmaj7', stride('F3', 'A3 C4 E4', 'C3'), '1 B5 .5, 1.5 A5 .75, 2.25 A5 .5, 2.75 G#5 .25, 3 A5 1, 4 D6 1', 'Ещё ступень вверх и скачок на самую высокую ноту.'),
+  r4: cell('E7', stride('E3', 'G#3 B3 D4', 'B2'), '2 B4 .5, 2.5 E4 .5, 3 G#4 1.5, 4.5 E5 .5', 'Остановка на E7. Отсюда тянет в начало темы.'),
+  k1: cell('Bbmaj7', '1 Bb2 4, 1.5 F3 3.5, 2 A3 3, 2.5 D4 2.5, 3 F4 2', '1 A5 2.5, 4 A5 .33, 4.33 G5 .33, 4.67 F5 .33', 'Длинная нота наверху, в конце три ноты вниз.'),
+  k2: cell('F/A', '1 A2 4, 1.5 F3 3.5, 2 A3 3, 2.5 C4 2.5, 3 F4 2', '1 G5 3', 'Ступенью ниже. Левая качается между двумя аккордами.'),
+  k5: cell('C6:8', '1 C3 8, 1.5 G3 7.5, 2 E4 7', '2.5 A4 .5, 3 C5 .5, 3.5 E5 .5, 4 A5 .5, 4.5 C6 .5, 5 E6 4', 'Последний аккорд раскладывается вверх и затихает.')
+};
+const ost = (a, b, c, d) => `1 ${a} 8, 1.5 ${b} 7.5, 2 ${c} 7, 3.5 ${d} 5.5`;
+const ost4 = (a, b, c, d) => `1 ${a} 4, 1.5 ${b} 3.5, 2 ${c} 3, 3.5 ${d} 1.5`;
+const bells = s => s.split(' ').map((x, i) => `${i + 1} ${x} .5, ${i + 1.5} A4 .5`).join(', ');
+const spin = [1, 3].map(t => `${t} G5 .5, ${t + .5} C5 .5, ${t + 1} B4 .5, ${t + 1.5} C5 .5`).join(', ');
+const BELLS = 'Мелодия идёт на каждый счёт. Между её нотами каждый раз одна и та же A.';
+const SPIN = 'Правая крутит четыре ноты и не меняется. Меняется только бас под ней.';
+const SIX = {
+  s1: cell('Am add9:8', ost('A2', 'E3', 'C4', 'B3'), '1.5 E5 .5, 2 A4 .5, 2.5 D5 2.5, 5.5 C5 .5, 6 E4 .5, 6.5 A4 2.5', 'Две тройки нот. Вторая отвечает первой, ниже.'),
+  s2: cell('Fmaj7/A:8', ost('A2', 'F3', 'C4', 'B3'), '1.5 E5 .5, 2 D5 .5, 2.5 E5 .5, 3 A5 .5, 3.5 E5 2.5, 6.5 D5 .5, 7 E5 1.5, 8.5 D5 .17, 8.67 C5 .17, 8.83 B4 .17', 'Пять нот с вершиной на A и остановка. Потом два шага и быстрый спуск.'),
+  s3: cell('F6', ost4('F2', 'D3', 'C4', 'A3'), '1 A4 3, 4.5 G4 .5', 'Одна длинная нота. Мелодия отдыхает.'),
+  s4: cell('G', ost4('G2', 'D3', 'C4', 'B3'), '1 A4 .5, 1.5 E4 3.5', 'Два звука и тишина до начала круга.'),
+  b1: cell('Am add9:8', ost('A2', 'E3', 'C4', 'B3'), bells('E5 F5 G5 F5 E5 D5 E5 C5'), BELLS),
+  b2: cell('Fmaj7/A:8', ost('A2', 'F3', 'C4', 'B3'), bells('D5 E5 G5 A5 G5 E5 D5 G5'), BELLS),
+  b3: cell('F6', ost4('F2', 'D3', 'C4', 'A3'), bells('E5 D5 E5 G5'), BELLS),
+  b4: cell('G', ost4('G2', 'D3', 'C4', 'B3'), bells('B5 A5 G5 F5'), BELLS),
+  f1: cell('Am add9', '1 A2 4, 1.5 E3 3.5, 2 B3 3, 3.5 A3 1.5', spin, SPIN),
+  f2: cell('G', '1 G2 4, 1.5 D3 3.5, 2 B3 3, 3.5 A3 1.5', spin, SPIN),
+  f3: cell('Fmaj7', '1 F2 4, 1.5 C3 3.5, 2 B3 3, 3.5 A3 1.5', spin, SPIN),
+  f4: cell('E', '1 E2 4, 1.5 B2 3.5, 2 B3 3, 3.5 G#3 1.5', spin, 'Последняя ступень. Чёрная G♯ в левой тянет обратно в A.')
+};
+const vamp = (r, ch, f) => [0, 4].map(o => `${1 + o} ${r} 1.5, ${2.5 + o} ${ch} 1.5, ${4 + o} ${f} 1`).join(', ');
+const RAIN = {
+  a: cell('Am7:8', vamp('A2', 'C3 E3 G3', 'E3'), '2 C5 .5, 2.5 B4 .5, 3 C5 1, 4 A4 .5, 4.5 B4 .5, 5 C5 .5, 5.5 G5 .5, 6 E5 .5, 6.5 C5 1, 7.5 B4 .5, 8 A4 .5, 8.5 E4 .5', 'Мотив: C, B, C и вниз. Потом он взлетает и спускается.'),
+  e: cell('Em7:8', vamp('E3', 'G3 B3 D4', 'B3'), '2 B4 .5, 2.5 A4 .5, 3 B4 1, 4 E4 .5, 4.5 F#4 .5, 5 G4 .5, 5.5 D5 1, 6.5 B4 2.5', 'Тот же мотив, ниже. Заканчивается длинной B.'),
+  g: cell('Gm7:8', vamp('G2', 'Bb2 D3 F3', 'D3'), '2 Bb4 .5, 2.5 A4 .5, 3 Bb4 1, 4 D4 .5, 4.5 Eb4 .5, 5 F4 .5, 5.5 D5 1, 6.5 Bb4 1, 7.5 A4 .5, 8 G4 .5, 8.5 A4 .5', 'Мотив в третий раз, теперь с чёрными B♭ и E♭.'),
+  d: cell('Dm7:8', vamp('D3', 'F3 A3 C4', 'A3'), '1 D4 1.5, 2.5 E4 .5, 3 F4 3', 'Три ноты вверх, последняя длинная. До конца аккорда мелодия молчит.'),
+  e1: cell('F7', '1 F2 4, 1 A3 C4 Eb4 4', '3 A4 .67, 3.67 G4 .67, 4.33 E4 .67', 'Три ноты вниз. Последняя уже принадлежит следующему аккорду.'),
+  e2: cell('E7', '1 E2 4, 1 G#3 B3 D4 4', '1 D4 3, 4 E4 1', 'Длинная D, в конце шаг вверх.'),
+  e3: cell('Bb6', '1 Bb2 4, 1 G3 Bb3 D4 4', '3.75 A4 .75, 4.5 G4 .25, 4.75 F4 .25', 'Снова три ноты вниз.'),
+  e4: cell('D7sus4', '1 D3 4, 1 A3 C4 4', '1 G4 3, 4 E4 .5, 4.75 E4 .25', 'Остановка. В этом аккорде нет ни мажора, ни минора.'),
+  e5: cell('E7:8', '1 E2 8, 1 G#3 D4 8', '1 B4 4, 5 G#4 3', 'Выдох перед возвратом в Am7.')
+};
+const MX = {
+  cmaj: cell('Cmaj7', stride('C3', 'G3 B3 E4', 'G2'), '1 B4 3', 'Дом. Здесь можно задержаться.'),
+  gb: cell('G/B', '1 B2 4, 1.5 G3 3.5, 2 D4 3', '1 G4 1.5, 2.5 B4 .5, 3 D5 2', 'Бас шагает вниз: C, B, A. Левая уже берёт ноты по одной, как в Sixth Station.'),
+  em: cell('Em7', '1 E3 1.5, 2.5 G3 B3 D4 1.5, 4 B3 1', '', 'Левая уже в ритме Raining. Правая молчит.'),
+  g: cell('G', ost4('G2', 'D3', 'C4', 'B3'), '1 D5 3', 'Левая уже берёт три ноты вверх, как в Sixth Station.'),
+  g7: cell('G7', stride('G2', 'F3 B3 D4', 'D3'), '1 D5 2, 3 B4 2', 'G7 тянет в Cmaj7. Левая возвращается к рисунку «бас, аккорд».'),
+  e7: cell('E7', '1 E3 1.5, 2.5 G#3 B3 D4 1.5, 4 B3 1', '1 B4 3', 'E7 поворачивает из мажора в минор.')
+};
+const NM = {by: 'Bygone Days', six: 'The Sixth Station', rain: 'It’s Raining Somewhere Else'};
+const one = (n, lh, cells) => ({n, lh, blocks: [{n: '', cells}]});
+const join = (n, a, an, m, b, bn) => ({n, lh: 'Следи, где меняется рисунок левой руки. Это и есть переход между пьесами.', blocks: [{n: an, cells: a}, {n: 'Мост', cells: m}, {n: bn, cells: b}]});
+const ROUTE = {
+  by: {n: NM.by, bpm: 81, parts: {
+    theme: one('Тема', 'Бас (нижняя нота) на раз и на три, аккорд на два и на четыре. Бас держи, пока звучит аккорд.', [BY.c1, BY.c2, BY.c3, BY.c4, BY.c5]),
+    rise: one('Подъём', 'Тот же рисунок. Бас шагает вверх: D, E, F — и останавливается на E.', [BY.r1, BY.r2, BY.r3, BY.r4]),
+    end: one('Концовка', 'Пять нот снизу вверх одной волной на каждый аккорд.', [BY.k1, BY.k2, BY.k1, BY.k2, BY.k5])}},
+  six: {n: NM.six, bpm: 78, parts: {
+    theme: one('Тема', 'Три ноты вверх, четвёртая повисает: держи правую педаль. После неё рука свободна до следующего аккорда.', [SIX.s1, SIX.s2, SIX.s3, SIX.s4]),
+    bells: one('Колокольчики', 'Левая та же, что в теме: три ноты вверх, четвёртая повисает.', [SIX.b1, SIX.b2, SIX.b3, SIX.b4]),
+    fall: one('Спуск', 'Бас спускается по четырём ступеням: A, G, F, E. Верхняя B не меняется.', [SIX.f1, SIX.f2, SIX.f3, SIX.f4])}},
+  rain: {n: NM.rain, bpm: 96, parts: {
+    theme: one('Тема', 'Нижняя нота на раз, три средние вместе между «два» и «три», верхняя на четыре. Рука не меняет форму, она переезжает.', [RAIN.a, RAIN.e, RAIN.g, RAIN.d]),
+    end: one('Концовка', 'Каждый аккорд берётся один раз и держится весь такт.', [RAIN.e1, RAIN.e2, RAIN.e3, RAIN.e4, RAIN.e5])}},
+  mix: {n: 'Мосты', bpm: 80, parts: {
+    'by-six': join('Bygone → Sixth', [BY.c4, MX.cmaj], NM.by, [MX.gb], [SIX.s1, SIX.s2], NM.six),
+    'six-by': join('Sixth → Bygone', [SIX.s3, SIX.s4], NM.six, [BY.c5], [BY.c1, BY.c2], NM.by),
+    'six-rain': join('Sixth → Raining', [SIX.s3, SIX.s4], NM.six, [MX.em], [RAIN.a, RAIN.e], NM.rain),
+    'rain-six': join('Raining → Sixth', [RAIN.g, RAIN.d], NM.rain, [MX.g], [SIX.s1, SIX.s2], NM.six),
+    'rain-by': join('Raining → Bygone', [RAIN.g, RAIN.d], NM.rain, [MX.g7, BY.c5], [BY.c1, BY.c2], NM.by),
+    'by-rain': join('Bygone → Raining', [BY.c4, MX.cmaj], NM.by, [MX.e7], [RAIN.a, RAIN.e], NM.rain),
+    set: {n: 'Весь сет', lh: 'Три пьесы подряд в одном темпе. Следи, где меняется рисунок левой руки.', blocks: [
+      {n: NM.by, cells: [BY.c1, BY.c2, BY.c3, BY.c4, BY.c5, BY.c1, BY.c2, BY.c3, BY.c4, MX.cmaj]}, {n: 'Мост', cells: [MX.gb]},
+      {n: NM.six, cells: [SIX.s1, SIX.s2, SIX.s3, SIX.s4, SIX.s1, SIX.s2, SIX.s3, SIX.s4]}, {n: 'Мост', cells: [MX.em]},
+      {n: NM.rain, cells: [RAIN.a, RAIN.e, RAIN.g, RAIN.d, RAIN.a, RAIN.e, RAIN.g, RAIN.d]}, {n: 'Мост', cells: [MX.g7, BY.c5]}]}}}
+};
+const MODES = [['left', 'Левая рука'], ['theme', 'Тема'], ['vars', 'Вариации'], ['free', 'Свободно']];
+const HINT = ['Клавиши', 'Аккорд', 'Вслепую'];
+const TIPS = [
+  'Становись на жёлтые, задевай красные и сползай с них. Оставляй паузы.',
+  'Только длинные ноты. Не больше двух на такт.',
+  'Три клавиши на весь круг, не больше.',
+  'Половину тактов молчи. Слушай левую руку.',
+  'Начни с первых нот темы и уйди в сторону.',
+  'Каждую фразу заканчивай на жёлтой.',
+  'Одну фразу сыграй дважды, второй раз тише.',
+  'Играй выше обычного, у правого края клавиатуры.'];
+
+// ---------- курс: 4 этапа по 7 занятий. Шаг: потолок в минутах, имя, задание, что включить
+const st = (min, n, d, r, p, m, h, x) => ({min, n, d, set: r ? Object.assign({r, p, m, h}, x || {}) : null});
+const ALL = ['skel', 'oct', 'one', 'end', 'gap'];
+const WEEKS = [
+  ['Левая рука', 'Три круга идут сами, а голова свободна.'],
+  ['Темы', 'Главные мелодии трёх пьес по памяти.'],
+  ['Вариации', 'Одна фраза и пять способов её изменить.'],
+  ['Мосты', 'Переходы между пьесами и десять минут без остановки.']];
+const DAYS = [
+  {t: 'Bygone Days: бас и аккорд', s: [
+    st(3, 'Послушать', 'Нажми «Играть» и послушай круг с темой. Руки на коленях.', 'by', 'theme', 'theme', 0),
+    st(10, 'Левая рука', 'Считай по точкам под аккордом: раз, два, три, четыре. Нижние ноты на раз и на три; потом добавь между ними аккорд.', 'by', 'theme', 'left', 0),
+    st(5, 'Одна нота', 'Левая продолжает. Правой бери одну жёлтую клавишу на такт и слушай, как она ложится на аккорд.', 'by', 'theme', 'free', 0)]},
+  {t: 'Sixth Station: три ноты вверх', s: [
+    st(4, 'Повтор', 'Круг Bygone Days левой рукой.', 'by', 'theme', 'left', 0),
+    st(10, 'Левая рука', 'Три ноты вверх, четвёртая повисает. После неё ничего не делай до следующего аккорда.', 'six', 'theme', 'left', 0),
+    st(5, 'Одна нота', 'В тишине после четвёртой ноты ставь правой одну жёлтую.', 'six', 'theme', 'free', 0)]},
+  {t: 'Raining: одна форма руки', s: [
+    st(4, 'Повтор', 'Круг Sixth Station левой рукой.', 'six', 'theme', 'left', 0),
+    st(10, 'Левая рука', 'Рука стоит одной формой и переезжает с аккорда на аккорд. Нижняя нота, три средние, верхняя.', 'rain', 'theme', 'left', 0),
+    st(5, 'Одна нота', 'Правой одна жёлтая на аккорд. На Gm7 попробуй чёрную.', 'rain', 'theme', 'free', 0)]},
+  {t: 'Bygone Days: подъём', s: [
+    st(5, 'По названиям', 'Круг Bygone Days левой. Клавиши погашены, смотри только на название аккорда.', 'by', 'theme', 'left', 1),
+    st(10, 'Подъём', 'Вторая часть пьесы. Бас шагает вверх: D, E, F — и останавливается на E7.', 'by', 'rise', 'left', 0),
+    st(5, 'Свободно', 'На круге темы: жёлтые клавиши, длинные ноты.', 'by', 'theme', 'free', 0)]},
+  {t: 'Sixth Station: спуск', s: [
+    st(5, 'По названиям', 'Круг Sixth Station левой по названиям аккордов.', 'six', 'theme', 'left', 1),
+    st(10, 'Спуск', 'Бас идёт вниз: A, G, F, E. Это самый старый ход баса в такой музыке.', 'six', 'fall', 'left', 0),
+    st(5, 'Raining', 'Круг Raining левой по названиям аккордов.', 'rain', 'theme', 'left', 1)]},
+  {t: 'Три круга вслепую', s: [
+    st(5, 'Bygone Days', 'Левая рука вслепую. Сбился — включи «Аккорд» на один круг и верни «Вслепую».', 'by', 'theme', 'left', 2),
+    st(5, 'Sixth Station', 'Левая рука вслепую.', 'six', 'theme', 'left', 2),
+    st(5, 'Raining', 'Левая рука вслепую.', 'rain', 'theme', 'left', 2)]},
+  {t: 'Проверка: левая сама', s: [
+    st(6, 'Три круга', 'Нажми «Играть» на любой пьесе и говори вслух что угодно, пока левая играет. Не сбилась — этап пройден.', 'by', 'theme', 'left', 2)]},
+
+  {t: 'Bygone Days: два такта темы', s: [
+    st(4, 'Повтор', 'Круг левой вслепую.', 'by', 'theme', 'left', 2),
+    st(10, 'Первый такт', 'Повторяется только такт Fmaj7. Спой его, потом сыграй правой. Потом нажми на G/F и сделай то же.', 'by', 'theme', 'theme', 0, {pin: 0}),
+    st(6, 'В круге', 'Весь круг с темой. Играй только эти два такта, остальные слушай.', 'by', 'theme', 'theme', 0)]},
+  {t: 'Bygone Days: тема целиком', s: [
+    st(4, 'Повтор', 'Первые два такта темы, обе руки.', 'by', 'theme', 'theme', 0),
+    st(10, 'Третий такт', 'Повторяется только такт Em7: это первый такт на ступень ниже. Когда пойдёт, нажми на Am7 Dm7 G7.', 'by', 'theme', 'theme', 0, {pin: 2}),
+    st(6, 'По очереди', 'Тема целиком: круг слушаешь, круг играешь.', 'by', 'theme', 'theme', 0, {turn: true})]},
+  {t: 'Sixth Station: начало темы', s: [
+    st(4, 'Повтор', 'Круг левой вслепую.', 'six', 'theme', 'left', 2),
+    st(10, 'Две тройки', 'Повторяется только Am add9: два раза по три ноты. Играй вместе с приложением.', 'six', 'theme', 'theme', 0, {pin: 0}),
+    st(6, 'Пять нот', 'То же на Fmaj7/A: пять нот и длинная остановка.', 'six', 'theme', 'theme', 0, {pin: 1})]},
+  {t: 'Sixth Station: тема и колокольчики', s: [
+    st(5, 'По очереди', 'Тема целиком: круг слушаешь, круг играешь.', 'six', 'theme', 'theme', 0, {turn: true}),
+    st(10, 'Колокольчики', 'Вторая мелодия на том же круге. Она идёт на каждый счёт, а между её нотами всегда одна и та же A.', 'six', 'bells', 'theme', 0),
+    st(5, 'Свободно', 'На круге Sixth Station, сколько хочется.', 'six', 'theme', 'free', 0)]},
+  {t: 'Raining: мотив', s: [
+    st(4, 'Повтор', 'Круг левой вслепую.', 'rain', 'theme', 'left', 2),
+    st(10, 'Мотив', 'Повторяется только Am7: C, B, C и вниз. Когда пойдёт, нажми на Em7: там тот же мотив ниже.', 'rain', 'theme', 'theme', 0, {pin: 0}),
+    st(6, 'По очереди', 'Круг слушаешь, круг играешь. В своём играй первые два аккорда.', 'rain', 'theme', 'theme', 0, {turn: true})]},
+  {t: 'Raining: тема целиком', s: [
+    st(4, 'Повтор', 'Мотив на Am7 и Em7.', 'rain', 'theme', 'theme', 0),
+    st(10, 'С чёрными', 'Повторяется только Gm7: тот же мотив с чёрными клавишами. Потом нажми на Dm7: три ноты вверх.', 'rain', 'theme', 'theme', 0, {pin: 2}),
+    st(6, 'По очереди', 'Тема целиком: круг слушаешь, круг играешь.', 'rain', 'theme', 'theme', 0, {turn: true})]},
+  {t: 'Три темы по памяти', s: [
+    st(6, 'Bygone Days', 'Клавиши погашены, остался рисунок фразы. По очереди с приложением.', 'by', 'theme', 'theme', 1, {turn: true}),
+    st(6, 'Sixth Station', 'Клавиши погашены. По очереди с приложением.', 'six', 'theme', 'theme', 1, {turn: true}),
+    st(6, 'Raining', 'Клавиши погашены. По очереди с приложением.', 'rain', 'theme', 'theme', 1, {turn: true})]},
+
+  {t: 'Скелет и другая октава', s: [
+    st(4, 'Повтор', 'Тема Bygone Days по рисунку.', 'by', 'theme', 'theme', 1),
+    st(10, 'Скелет', 'От темы остаются только длинные ноты. Играй вместе с приложением, потом включи «По очереди».', 'by', 'theme', 'vars', 0, {v: ['skel']}),
+    st(8, 'Две вариации', 'Добавлена «Другая октава». Приложение выбирает само, ты повторяешь.', 'by', 'theme', 'vars', 0, {v: ['skel', 'oct']})]},
+  {t: 'Ритм на одной ноте', s: [
+    st(4, 'Повтор', 'Тема Sixth Station по рисунку.', 'six', 'theme', 'theme', 1),
+    st(10, 'Одна нота', 'Ритм темы остаётся, высота не меняется. Послушай, сколько в теме держится на одном ритме.', 'six', 'theme', 'vars', 0, {v: ['one']}),
+    st(8, 'Другой конец', 'Фраза идёт как в теме, а последняя длинная нота приходит на другую клавишу.', 'six', 'theme', 'vars', 0, {v: ['one', 'end']})]},
+  {t: 'Через такт', s: [
+    st(4, 'Повтор', 'Тема Raining по рисунку.', 'rain', 'theme', 'theme', 1),
+    st(10, 'Через такт', 'Каждый второй такт пустой. Пауза тоже часть фразы.', 'rain', 'theme', 'vars', 0, {v: ['gap']}),
+    st(8, 'Все пять', 'Все вариации на Raining, по очереди с приложением.', 'rain', 'theme', 'vars', 0, {v: ALL, turn: true})]},
+  {t: 'Жонглирование: Bygone Days', s: [
+    st(5, 'Все пять', 'Все вариации подряд, клавиши погашены.', 'by', 'theme', 'vars', 1, {v: ALL}),
+    st(10, 'Ответ', 'Приложение играет вариацию, ты отвечаешь любой другой.', 'by', 'theme', 'vars', 1, {v: ALL, turn: true}),
+    st(6, 'Свободно', 'Начинай каждый круг с первых нот темы и уходи в своё.', 'by', 'theme', 'free', 0)]},
+  {t: 'Жонглирование: Sixth Station и Raining', s: [
+    st(8, 'Sixth Station', 'Приложение играет вариацию, ты отвечаешь любой другой.', 'six', 'theme', 'vars', 1, {v: ALL, turn: true}),
+    st(8, 'Raining', 'То же на Raining.', 'rain', 'theme', 'vars', 1, {v: ALL, turn: true}),
+    st(6, 'Свободно', 'На круге Sixth Station.', 'six', 'theme', 'free', 0)]},
+  {t: 'Вторые части', s: [
+    st(8, 'Подъём', 'Bygone Days: одна фигура три раза, каждый раз на ступень выше.', 'by', 'rise', 'theme', 0),
+    st(8, 'Спуск', 'Sixth Station: правая крутит четыре ноты, бас уходит вниз.', 'six', 'fall', 'theme', 0),
+    st(6, 'Свободно', 'На спуске. Здесь почти любая белая клавиша звучит хорошо.', 'six', 'fall', 'free', 0)]},
+  {t: 'Три круга свободно', s: [
+    st(5, 'Bygone Days', 'Свободно, вслепую.', 'by', 'theme', 'free', 2),
+    st(5, 'Sixth Station', 'Свободно, вслепую.', 'six', 'theme', 'free', 2),
+    st(5, 'Raining', 'Свободно, вслепую.', 'rain', 'theme', 'free', 2)]},
+
+  {t: 'Bygone Days и Sixth Station', s: [
+    st(4, 'Повтор', 'Тема Bygone Days по рисунку.', 'by', 'theme', 'theme', 1),
+    st(8, 'Туда', 'После Cmaj7 бас шагает вниз: C, B, A — и ты уже в Sixth Station. Можно одной левой: включи «Левая рука».', 'mix', 'by-six', 'theme', 0),
+    st(8, 'Обратно', 'G ведёт домой в Cmaj7, оттуда начинается тема.', 'mix', 'six-by', 'theme', 0)]},
+  {t: 'Sixth Station и Raining', s: [
+    st(4, 'Повтор', 'Мост из Bygone Days в Sixth Station.', 'mix', 'by-six', 'theme', 1),
+    st(8, 'Туда', 'Обе пьесы стоят на A. Меняется только ритм левой руки.', 'mix', 'six-rain', 'theme', 0),
+    st(8, 'Обратно', 'С Dm7 через G в Am add9. Левая заранее берёт три ноты вверх.', 'mix', 'rain-six', 'theme', 0)]},
+  {t: 'Raining и Bygone Days', s: [
+    st(4, 'Повтор', 'Мост из Sixth Station в Raining.', 'mix', 'six-rain', 'theme', 1),
+    st(8, 'Туда', 'Dm7, G7, Cmaj7: три шага из минора в мажор.', 'mix', 'rain-by', 'theme', 0),
+    st(8, 'Обратно', 'После Cmaj7 один такт E7, и ты в Am7.', 'mix', 'by-rain', 'theme', 0)]},
+  {t: 'Концовки', s: [
+    st(7, 'Bygone Days', 'Два аккорда качаются дважды, потом последний раскладывается вверх.', 'by', 'end', 'theme', 0),
+    st(7, 'Raining', 'Четыре аккорда и выдох.', 'rain', 'end', 'theme', 0),
+    st(8, 'Весь сет', 'Три пьесы подряд с подсказками. Доберись до конца без остановки.', 'mix', 'set', 'theme', 0)]},
+  {t: 'Сет', s: [
+    st(5, 'Повтор', 'Мост, который идёт хуже всех. Выбери его кнопкой со стрелкой.', 'mix', 'by-six', 'theme', 1),
+    st(10, 'По названиям', 'Весь сет, клавиши погашены. Тему играй там, где помнишь, остальное своё.', 'mix', 'set', 'free', 1),
+    st(8, 'По очереди', 'Круг сета слушаешь, круг играешь.', 'mix', 'set', 'theme', 1, {turn: true})]},
+  {t: 'Запись', s: [
+    st(5, 'Повтор', 'Свободно на любой пьесе.', 'six', 'theme', 'free', 0),
+    st(10, 'Запись', 'Включи запись на телефоне. Десять минут сета вслепую. Ошибки не исправляй, иди дальше.', 'mix', 'set', 'free', 2),
+    st(5, 'Послушать', 'Послушай запись целиком. Найди одно место, которое тебе нравится.')]},
+  {t: 'Для слушателя', s: [
+    st(5, 'Повтор', 'Свободно на любой пьесе.', 'by', 'theme', 'free', 0),
+    st(15, 'Сет', 'Сыграй сет кому-нибудь вживую. Звук приложения выключен, круг идёт только на экране.', 'mix', 'set', 'free', 2, {snd: {L: false, R: false, M: false}})]}
+];
+
+// ---------- состояние
+const S = {route: 'by', part: {by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', hint: 0, pool: ['skel', 'oct'], turn: false,
+  tempo: 60, snd: {L: true, R: true, M: true}, day: 0, step: 0, done: {}, secs: {}, seen: false};
+try {
+  const old = JSON.parse(localStorage.getItem('seven-chords') || '{}');
+  if (old.tempo) S.tempo = old.tempo;
+  if (old.snd) S.snd = Object.assign(S.snd, old.snd);
+  Object.assign(S, JSON.parse(localStorage.getItem('seven-chords-2') || '{}'));
+} catch (e) {}
+if (!ROUTE[S.route]) S.route = 'by';
+for (const r in ROUTE) if (!ROUTE[r].parts[S.part[r]]) S.part[r] = Object.keys(ROUTE[r].parts)[0];
+if (!DAYS[S.day]) S.day = 0;
+if (!DAYS[S.day].s[S.step]) S.step = 0;
+const save = () => { try { localStorage.setItem('seven-chords-2', JSON.stringify(S)); } catch (e) {} };
+
+const route = () => ROUTE[S.route], part = () => route().parts[S.part[S.route]];
+let seq = [], pin = null, octShift = 0;
+function build() {
+  seq = [];
+  let bar = 0;
+  part().blocks.forEach((b, bi) => b.cells.forEach((c, j) => { seq.push({c, bi, j, bar}); bar += c.b / 4; }));
+  if (pin !== null && pin >= seq.length) pin = null;
+  // другая октава: вверх, если тема помещается на клавиатуре, иначе вниз
+  const fits = d => seq.every(it => !it.c.m.length || (d > 0 ? Math.max(...it.c.m.map(o => o.n)) + 12 <= HI : Math.min(...it.c.m.map(o => o.n)) - 12 > Math.max(...it.c.lh.map(o => o.n))));
+  octShift = fits(1) ? 12 : fits(-1) ? -12 : 0;
+}
+
+// ---------- вариации: что сделать с клеткой темы
+const VARS = {
+  skel: {n: 'Скелет', d: 'От темы остались только длинные ноты. Быстрые выброшены, а фраза всё ещё узнаётся.', f(it) {
+    const m = it.c.m, out = [];
+    m.forEach((o, i) => {
+      if (!(i === 0 || i === m.length - 1 || o.d >= .75)) return;
+      const p = out[out.length - 1];
+      if (p && p.n === o.n && p.i === i - 1) { p.i = i; return; }
+      out.push({t: o.t, n: o.n, d: o.d, i});
+    });
+    out.forEach((o, i) => { o.d = Math.min(4, (out[i + 1] ? out[i + 1].t : it.c.b) - o.t); });
+    return out;
+  }},
+  oct: {n: 'Другая октава', d: 'Те же клавиши на октаву выше или ниже. Звучит как воспоминание о теме.', f(it) {
+    const m = it.c.m;
+    if (!m.length) return [];
+    let sh = octShift;
+    if (!sh) sh = Math.max(...m.map(o => o.n)) + 12 <= HI ? 12 : Math.min(...m.map(o => o.n)) - 12 > Math.max(...it.c.lh.map(o => o.n)) ? -12 : 0;
+    return m.map(o => ({t: o.t, n: o.n + sh, d: o.d}));
+  }},
+  one: {n: 'Одна нота', d: 'Ритм темы на одной клавише. Высота стоит на месте, говорит только ритм.', f(it) {
+    const m = it.c.m, w = {};
+    if (!m.length) return [];
+    m.forEach(o => { if (kind(chordAt(it.c, o.t).n, o.n) === 'S') w[o.n] = (w[o.n] || 0) + o.d; });
+    const best = Object.keys(w).sort((a, b) => w[b] - w[a])[0], n = best === undefined ? m[0].n : +best;
+    return m.map(o => ({t: o.t, n, d: o.d}));
+  }},
+  end: {n: 'Другой конец', d: 'Фраза идёт как в теме, но последняя длинная нота приходит на другую жёлтую клавишу.', f(it, pass) {
+    const m = it.c.m.map(o => ({t: o.t, n: o.n, d: o.d}));
+    if (m.length < 2) return m;
+    let i = m.length - 1;
+    for (let j = m.length - 1; j > 0; j--) if (m[j].d >= 1) { i = j; break; }
+    const o = m[i], tones = CHORD[chordAt(it.c, o.t).n].t, dir = pass % 2 ? 1 : -1;
+    for (const d of [dir, -dir]) for (let s = 1; s <= 7; s++) {
+      const n = o.n + d * s;
+      if (n > HI || n < 24) break;
+      if (tones.includes(n % 12) && n % 12 !== o.n % 12) { o.n = n; return m; }
+    }
+    return m;
+  }},
+  gap: {n: 'Через такт', d: 'Каждый второй такт пустой. В паузе слушай левую руку.', f(it, pass) {
+    return it.c.m.filter(o => (it.bar + Math.floor(o.t / 4) + pass) % 2 === 0);
+  }}
+};
+let passVar = {}, tip0 = 0;
+function varFor(pass) {
+  if (!(pass in passVar)) {
+    const pool = S.pool.filter(v => VARS[v]), c = pool.length > 1 ? pool.filter(v => v !== passVar[pass - 1]) : pool;
+    passVar[pass] = c[Math.floor(Math.random() * c.length)] || 'skel';
+  }
+  return passVar[pass];
+}
+function melody(it, pass, vr) {
+  const src = S.mode === 'theme' ? it.c.m : S.mode === 'vars' ? VARS[vr].f(it, pass) : [];
+  return src.map(o => ({t: o.t, n: o.n, d: o.d, k: kind(chordAt(it.c, o.t).n, o.n)}));
+}
+// что должен сыграть человек в этой клетке: группы нот, которые берутся разом
+function targets(c, ns) {
+  const left = S.mode === 'left', src = left ? c.lh : ns, out = [];
+  src.forEach(o => {
+    const g = out[out.length - 1];
+    if (g && Math.abs(g.t - o.t) < 1e-6) g.ns.push(o.n); else out.push({t: o.t, ns: [o.n], hit: false, miss: false, open: 0});
+  });
+  // w: что в тот же миг берёт другая рука. Её обертоны от самой ноты на слух не отличить.
+  out.forEach(g => { g.w = left ? [] : c.lh.filter(o => Math.abs(o.t - g.t) < 1e-6).map(o => o.n); });
+  return out;
+}
+const checking = () => S.mode !== 'free';
+
+// ---------- клавиатура
+const keys = {};
+const isW = n => [0, 2, 4, 5, 7, 9, 11].includes(n % 12);
+{
+  let whites = 0;
+  for (let n = LO; n <= HI; n++) if (isW(n)) whites++;
+  const w = 100 / whites;
+  let wi = 0;
+  for (let n = LO; n <= HI; n++) {
+    if (isW(n)) { mk(n, wi * w, w, 'w'); wi++; } else mk(n, wi * w - w * .31, w * .62, 'b');
+  }
+}
+function mk(n, x, wd, c) {
+  const b = document.createElement('button');
+  b.className = c; b.style.left = x + '%'; b.style.width = wd + '%'; b.dataset.c = c;
+  b.setAttribute('aria-label', NAME[n % 12] + (2 + Math.floor(n / 12)));
+  const tap = e => { e.preventDefault(); audio(); tone(n, ac.currentTime, 2.5, .5); press(n, .25); tapped(n); };
+  b.addEventListener('pointerdown', tap);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tap(e); });
+  $('kb').append(b); keys[n] = b;
+}
+function label(n, o) {
+  const b = keys[n]; b.replaceChildren();
+  if (o) { const e = document.createElement('em'); e.textContent = o; b.append(e); }
+  if (b.dataset.c === 'w' || o || /[LSKT]/.test(b.className.replace(b.dataset.c, ''))) {
+    const t = document.createElement('span'); t.textContent = n % 12 === 0 ? 'C' + (2 + n / 12) : NAME[n % 12]; b.append(t);
+  }
+  b.classList.toggle('mid', n === 24);
+}
+function press(n, sec) {
+  const k = keys[n];
+  if (!k || (S.hint > 0 && playing && sec !== .25)) return;
+  k.classList.add('hit'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('hit'), sec * 1000);
+}
+function flash(n) { const k = keys[n]; if (!k) return; k.classList.add('ok'); clearTimeout(k._o); k._o = setTimeout(() => k.classList.remove('ok'), 450); }
+function paint(g, si) {
+  for (const n in keys) { const k = keys[n].classList; keys[n].className = keys[n].dataset.c + (k.contains('hit') ? ' hit' : '') + (k.contains('ok') ? ' ok' : ''); }
+  const ord = {}, c = g.c, sub = c.subs[si];
+  if (S.hint === 0) {
+    let lh = c.lh.filter(o => o.t >= sub.t - 1e-6 && o.t < sub.t + sub.b - 1e-6);
+    if (!lh.length) lh = c.lh;
+    lh.forEach(o => keys[o.n].classList.add('L'));
+    if (S.mode === 'left') { let i = 0, last = null; lh.forEach(o => { if (o.t !== last) { i++; last = o.t; } if (!(o.n in ord)) ord[o.n] = i; }); }
+    const top = Math.max(...c.lh.map(o => o.n));
+    if (S.mode === 'free') {
+      for (let n = Math.max(top + 1, 24); n <= HI; n++) { const k = kind(sub.n, n); if (k !== 'T') keys[n].classList.add(k); }
+    } else if (S.mode !== 'left') {
+      let i = 0;
+      g.ns.forEach(o => { if (o.n in ord) return; ord[o.n] = ++i; keys[o.n].classList.remove('L'); keys[o.n].classList.add(o.k); });
+    }
+  }
+  if (wt && wt.g === g && wt.groups[wt.i]) wt.groups[wt.i].ns.forEach(n => { if (!wt.got.has(n)) keys[n].classList.add('tg'); });
+  for (const n in keys) label(+n, ord[n]);
+}
+
+// ---------- рисунок фразы
+const SV = 'http://www.w3.org/2000/svg';
+let figd = null;
+function fig(ns, beats) {
+  const s = $('fig'); s.replaceChildren(); figd = null;
+  if (!ns || !ns.length || S.hint === 2) return;
+  const Wd = s.clientWidth, H = s.clientHeight, lo = Math.min(...ns.map(o => o.n)), hi = Math.max(...ns.map(o => o.n));
+  const X = t => 18 + t / beats * (Wd - 36), Y = n => hi === lo ? H / 2 : H - 24 - (n - lo) / (hi - lo) * (H - 48);
+  const el = (t, a) => { const e = document.createElementNS(SV, t); for (const k in a) e.setAttribute(k, a[k]); s.append(e); return e; };
+  const r = Math.max(6, Math.min(13, (Wd - 36) / beats / 4.4));
+  let d = '';
+  ns.forEach((o, i) => {
+    const a = X(o.t), b = Math.max(a, X(o.t + o.d) - r - 1), y = Y(o.n);
+    if (!i) d += `M${a} ${y}`; else { const p = ns[i - 1], px = Math.max(X(p.t), X(p.t + p.d) - r - 1); d += `C${(px + a) / 2} ${Y(p.n)} ${(px + a) / 2} ${y} ${a} ${y}`; }
+    d += `L${b} ${y}`;
+  });
+  el('path', {d, fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
+  const dots = ns.map(o => el('circle', {cx: X(o.t), cy: Y(o.n), r, fill: o.k === 'K' ? '#e2412e' : o.k === 'S' ? '#f6c445' : '#fbe6ad', stroke: '#8fe0b0', 'stroke-width': 0}));
+  figd = {dot: el('circle', {r: 6, cy: H - 7, cx: -20, fill: '#fff'}), X, dots};
+}
+const ring = i => { if (figd && figd.dots[i]) figd.dots[i].setAttribute('stroke-width', 5); };
+
+// ---------- звук: каждая нота рассчитана как струна с затухающими обертонами
+let ac, out;
+const buf = {};
+function audio() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .8;
+    const comp = ac.createDynamicsCompressor(), rv = ac.createConvolver(), rg = ac.createGain(); rg.gain.value = .22;
+    const L = Math.floor(ac.sampleRate * 1.6), ir = ac.createBuffer(2, L, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < L; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3) * .25; }
+    rv.buffer = ir; out.connect(comp); out.connect(rv); rv.connect(rg); rg.connect(comp); comp.connect(ac.destination);
+  }
+  if (ac.state !== 'running') ac.resume();
+}
+function str(n) {
+  if (buf[n]) return buf[n];
+  const sr = 22050, L = sr * 4, b = ac.createBuffer(1, L, sr), a = b.getChannelData(0), f = 65.4064 * Math.pow(2, n / 12);
+  for (let h = 1; h <= (n < 20 ? 12 : 8); h++) {
+    const fr = f * h * Math.sqrt(1 + .0004 * h * h);
+    if (fr > 9000) break;
+    const g = Math.pow(h, -1.5) * (h === 7 ? .3 : 1), dc = Math.pow(2, (n - 12) / 24) * (.55 + .35 * h), w = 2 * Math.PI * fr / sr;
+    for (let i = 0; i < L; i++) a[i] += Math.sin(w * i) * g * Math.exp(-dc * i / sr);
+  }
+  for (let i = 0; i < 110; i++) a[i] *= i / 110;
+  for (let i = 0; i < 2000; i++) a[L - 1 - i] *= i / 2000;
+  return buf[n] = b;
+}
+const live = new Set();
+function tone(n, t, d, v) {
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = str(n);
+  g.gain.setValueAtTime(v * .55, t); g.gain.setValueAtTime(v * .55, t + d); g.gain.setTargetAtTime(0, t + d, .18);
+  s.connect(g); g.connect(out); s.start(t); s.stop(t + d + 1.2); live.add(s); s.onended = () => live.delete(s);
+}
+function click(t, a) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = a ? 1500 : 1050;
+  g.gain.setValueAtTime(a ? .16 : .09, t); g.gain.exponentialRampToValueAtTime(.0005, t + .05);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + .06); live.add(o); o.onended = () => live.delete(o);
+}
+
+// ---------- ход круга в долях
+let playing = false, base = 0, b0 = 0, segs = [], cur = null, curSub = -1, idx = 0, ev = [], timer, raf, lock, lastT = 0;
+const spb = () => 60 / (route().bpm * S.tempo / 100), beatNow = () => b0 + (ac.currentTime - base) / spb(), at = b => base + (b - b0) * spb();
+function addSeg() {
+  const L = seq.length, k = pin !== null ? pin : idx % L, pass = pin !== null ? idx : Math.floor(idx / L), it = seq[k], c = it.c;
+  const st0 = segs.length ? segs[segs.length - 1].st + segs[segs.length - 1].b : 0;
+  idx++;
+  const vr = S.mode === 'vars' ? varFor(pass) : null;
+  const yours = S.turn && (S.mode === 'theme' || S.mode === 'vars') && pass % 2 === 1;
+  const g = {k, it, c, b: c.b, st: st0, pass, vr, yours, ns: melody(it, pass, vr)};
+  g.tg = checking() ? targets(c, g.ns) : [];
+  segs.push(g);
+  const low = Math.min(...c.lh.map(o => o.n));
+  c.lh.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, h: 'L', v: o.sz > 1 ? .28 : o.n === low ? .5 : .36}));
+  g.ns.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, h: 'R', v: .7, q: yours}));
+  for (let t = 0; t < c.b; t++) ev.push({b: st0 + t, h: 'M', a: t % 4 === 0, t: t % 4});
+  ev.sort((x, y) => x.b - y.b);
+}
+function start() {
+  audio(); stopAll(); wt = null;
+  let i = 0; for (let n = LO; n <= HI; n++) setTimeout(() => str(n), i++ * 8);
+  playing = true; segs = []; ev = []; cur = null; curSub = -1; idx = 0; passVar = {}; tip0 = Math.floor(Math.random() * TIPS.length);
+  hearReset(); b0 = -4; base = ac.currentTime + .15; lastT = ac.currentTime;
+  for (let t = -4; t < 0; t++) ev.push({b: t, h: 'M', a: t === -4, t: t + 4, pre: 1});
+  while (segs.length < 3) addSeg();
+  view(segs[0], 0, segs[1]); timer = setInterval(tick, 25); frame(); $('play').textContent = 'Стоп';
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l, () => {}); } catch (e) {}
+}
+function stopAll() {
+  playing = false; clearInterval(timer); cancelAnimationFrame(raf);
+  live.forEach(s => { try { s.stop(); } catch (e) {} }); live.clear();
+  for (const n in keys) keys[n].classList.remove('hit');
+  $('play').textContent = 'Играть';
+  if (lock && lock.release) lock.release().catch(() => {});
+  lock = null;
+}
+// приложение молчит за ту руку, которую сейчас проверяет микрофон
+const voiced = h => h === 'L' ? S.snd.L && !(mic.on && S.mode === 'left') : S.snd.R && !(mic.on && S.mode !== 'left');
+function tick() {
+  const lim = beatNow() + .2 / spb();
+  for (const e of ev) if (!e.s && e.b < lim) {
+    e.s = 1;
+    const t = Math.max(ac.currentTime, at(e.b));
+    if (e.h === 'M') { if (S.snd.M || e.pre) click(t, e.a); } else if (voiced(e.h) && !e.q) tone(e.n, t, Math.min(e.d * spb() * .98, 3.6), e.v);
+  }
+  while (segs[segs.length - 1].st < beatNow() + 12) addSeg();
+}
+function frame() {
+  if (!playing) return;
+  const b = beatNow();
+  while (ev.length && ev[0].b <= b) {
+    const e = ev[0];
+    if (!e.s) { tick(); if (!e.s) break; }
+    ev.shift();
+    if (e.h === 'M') beat(e.t); else if (e.h === 'L' || (S.mode !== 'left' && !e.q)) press(e.n, Math.max(.12, e.d * spb() - .06));
+  }
+  const j = segs.findIndex(g => b >= g.st && b < g.st + g.b);
+  if (j >= 0) {
+    const g = segs[j], si = subAt(g.c, b - g.st);
+    if (g !== cur || si !== curSub) { const fresh = g !== cur; cur = g; curSub = si; view(g, si, segs[j + 1], !fresh); if (j > 2) segs.splice(0, j - 1); }
+  }
+  if (figd && cur) figd.dot.setAttribute('cx', b >= 0 ? figd.X(Math.min(cur.b, b - cur.st)) : -20);
+  const now = ac.currentTime;
+  if (b >= 0) { clock += now - lastT; $('run').textContent = mmss(clock); stepTime(now - lastT); }
+  lastT = now;
+  raf = requestAnimationFrame(frame);
+}
+let clock = 0;
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function halt() { stopAll(); clock = 0; save(); }
+function beat(t) { let h = ''; for (let i = 0; i < 4; i++) h += `<i class="${i === t ? 'on' : ''}"></i>`; $('beats').innerHTML = h; }
+
+// ---------- что на экране
+function view(g, si, nx, sameCell) {
+  const c = g.c, sub = c.subs[si], P = part(), blk = P.blocks[g.it.bi];
+  $('now').textContent = S.hint === 2 ? 'вслепую' : show(sub.n);
+  const after = c.subs[si + 1] ? c.subs[si + 1].n : nx ? nx.c.subs[0].n : '';
+  let tail = '';
+  if (nx && !c.subs[si + 1] && S.mode === 'vars' && nx.pass !== g.pass) tail = ', ' + VARS[nx.vr].n.toLowerCase();
+  if (nx && !c.subs[si + 1] && nx.yours !== g.yours && S.turn) tail += nx.yours ? ', твой круг' : ', слушай';
+  $('next').textContent = S.hint === 2 || !after ? '' : 'дальше ' + show(after) + tail;
+  paint(g, si); strip(g);
+  if (sameCell) return;
+  const melodic = S.mode === 'theme' || S.mode === 'vars';
+  $('fig').style.display = melodic ? 'block' : 'none';
+  fig(melodic ? g.ns : null, c.b);
+  g.tg.forEach((t, i) => { if (t.hit && melodic) ring(i); });
+  let name, desc;
+  if (S.mode === 'left') { name = 'Левая рука'; desc = P.lh; }
+  else if (S.mode === 'free') { name = 'Свободно'; desc = TIPS[(tip0 + g.pass) % TIPS.length]; }
+  else if (g.yours) { name = 'Твой круг'; desc = S.mode === 'theme' ? 'Правая рука приложения молчит. Сыграй тему сам.' : 'Правая рука приложения молчит. Ответь своей вариацией.'; }
+  else if (S.mode === 'theme') { name = blk.n || P.n; desc = c.w || (g.ns.length ? '' : 'Здесь мелодия молчит.'); }
+  else { name = VARS[g.vr].n; desc = g.ns.length ? VARS[g.vr].d : 'Пустой такт. Слушай левую руку.'; }
+  // имя режима или части уже написано на кнопке: второй раз не показываем
+  $('pname').hidden = S.mode === 'left' || S.mode === 'free' || (S.mode === 'theme' && !g.yours && !blk.n);
+  $('pname').textContent = name; $('pdesc').textContent = nb(desc);
+}
+function strip(g) {
+  const P = part(), bi = g.it.bi, blk = P.blocks[bi], off = seq.findIndex(x => x.bi === bi), box = $('strip');
+  if (box.dataset.b !== S.route + S.part[S.route] + bi) {
+    box.dataset.b = S.route + S.part[S.route] + bi;
+    const kids = [];
+    if (blk.n) { const s = document.createElement('span'); s.id = 'blk'; s.textContent = blk.n; kids.push(s); }
+    blk.cells.forEach((c, j) => {
+      const e = document.createElement('button'); e.style.flex = c.b + ' 1 0';
+      e.dataset.t = c.subs.map(s => show(s.n)).join(blk.cells.length > 4 ? ' ' : ' · ');
+      e.onclick = () => { const i = off + j; pin = pin === i ? null : i; refresh(1); };
+      kids.push(e);
+    });
+    box.replaceChildren(...kids); box.classList.toggle('tight', blk.cells.length > 6);
+  }
+  box.querySelectorAll('button').forEach((e, j) => {
+    const i = off + j;
+    e.classList.toggle('cur', i === g.k); e.classList.toggle('pin', i === pin); e.setAttribute('aria-pressed', i === pin);
+    e.textContent = S.hint === 2 ? '·' : e.dataset.t;
+  });
+}
+function idle() {
+  let k = pin !== null ? pin : wt ? wt.k : 0, pass = wt ? wt.pass : 0, it, vr, ns;
+  for (let i = 0; ; i++) {
+    it = seq[k]; vr = S.mode === 'vars' ? varFor(pass) : null; ns = melody(it, pass, vr);
+    if (!wt || pin !== null || i >= seq.length || targets(it.c, ns).length) break;
+    k = (k + 1) % seq.length; if (k === 0) pass++;      // в ожидании такт без нот для проверки пропускаем
+  }
+  if (wt) { wt.k = k; wt.pass = pass; }
+  const g = {k, it, c: it.c, b: it.c.b, pass, vr, yours: false, ns, tg: []};
+  if (wt) { wt.g = g; wt.groups = targets(it.c, g.ns); if (wt.i >= wt.groups.length) wt.i = 0; }
+  cur = null; curSub = -1;
+  view(g, 0, pin !== null ? null : {c: seq[(k + 1) % seq.length].c, pass, yours: false, vr});
+  beat(-1);
+  if (wt) waitMark();
+}
+
+// ---------- слух: микрофон проверяет, та ли клавиша взята
+const mic = {on: false, stream: null, src: null, an: null, det: null, buf: null, timer: 0};
+let wt = null;                       // режим «жду тебя»: круг стоит, идём по нотам за игроком
+let hear = {pass: -1, hit: 0, tot: 0, text: ''};
+function hearReset() { hear = {pass: -1, hit: 0, tot: 0, text: ''}; for (const n in used) delete used[n]; hearText(); }
+function hearText() {
+  let t = '';
+  if (mic.on) {
+    if (!checking()) t = 'Свободно: без проверки';
+    else if (!playing) t = wt && wt.groups.length ? (wt.groups[wt.i] && wt.groups[wt.i].ns.length > 1 ? 'Жду клавиши в белой рамке' : 'Жду клавишу в белой рамке') : 'Здесь мелодия молчит';
+    else t = (hear.tot ? `Верно ${hear.hit} из ${hear.tot}` : 'Слушаю') + (hear.text ? ' · ' + hear.text : '');
+  } else if (mic.err) t = mic.err;
+  $('hear').textContent = t.replace(/ из /g, '\u00a0из\u00a0'); $('hear').classList.toggle('long', !mic.on && !!mic.err);
+  $('skip').hidden = !(mic.on && !playing && wt && wt.groups.length);
+}
+async function micOn() {
+  audio();
+  mic.err = '';
+  try {
+    if (!navigator.mediaDevices || !window.Listen) throw new Error('none');
+    mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+  } catch (e) {
+    mic.err = 'Микрофон недоступен. Открой страницу в браузере и разреши доступ. Если уже разрешил, нажми «Микрофон» ещё раз.';
+    hearText(); return;
+  }
+  mic.src = ac.createMediaStreamSource(mic.stream); mic.an = ac.createAnalyser(); mic.an.fftSize = 8192; mic.src.connect(mic.an);
+  // немой выход: без него часть браузеров не обсчитывает ветку, которая никуда не ведёт
+  mic.mute = ac.createGain(); mic.mute.gain.value = 0; mic.an.connect(mic.mute); mic.mute.connect(ac.destination);
+  mic.det = new Listen.Detector(ac.sampleRate, 8192, LO + MIDI0, HI + MIDI0); mic.buf = new Float32Array(8192);
+  mic.on = true; mic.timer = setInterval(listenTick, 40);
+  $('mic').setAttribute('aria-pressed', true); $('lvl').hidden = false;
+  refresh(1);
+}
+function micOff() {
+  clearInterval(mic.timer);
+  if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+  if (mic.src) mic.src.disconnect();
+  if (mic.mute) { mic.an.disconnect(); mic.mute.disconnect(); mic.mute = null; }
+  mic.on = false; mic.stream = mic.src = mic.an = mic.det = null; wt = null;
+  $('mic').setAttribute('aria-pressed', false); $('lvl').hidden = true;
+  refresh(1);
+}
+// услышана ли группа нот с кадра since; в аккорде из трёх и больше одну ноту прощаем.
+// Обертоны ноты, взятой ниже, за ноту не считаются, если только нижняя не входит в ту же группу.
+// Один удар не закрывает две одинаковые ноты подряд: помним, какой удар по ноте уже засчитан.
+const used = {};
+function fresh(n) { const d = mic.det, s = d.notes[n + MIDI0], u = used[n]; return !u || s.start > u.start || d.frame - u.at >= 9; }
+function use(n) { const s = mic.det && mic.det.notes[n + MIDI0]; if (s) used[n] = {start: s.start, at: mic.det.frame}; }
+function heardGroup(ns, since, w) {
+  const d = mic.det, frames = d.frame - since + 1, own = ns.map(x => x + MIDI0), along = w.map(x => x + MIDI0);
+  let n = 0;
+  ns.forEach(x => { if (d.struck(x + MIDI0, frames, own, along) && fresh(x)) n++; });
+  return n >= (ns.length < 3 ? ns.length : ns.length - 1);
+}
+function listenTick() {
+  const d = mic.det;
+  mic.an.getFloatTimeDomainData(mic.buf); d.push(mic.buf);
+  $('lvl').firstChild.style.width = Math.max(0, Math.min(100, (20 * Math.log10(d.rms + 1e-6) + 60) * 2)) + '%';
+  if (playing) {
+    const b = beatNow(), sp = spb();
+    for (const g of segs) {
+      if (!g.tg.length || g.st > b + 2) continue;
+      g.tg.forEach((t, i) => {
+        if (t.hit || t.miss) return;
+        const dt = (g.st + t.t - b) * sp;                // секунд до ноты
+        if (dt > .12) return;
+        if (!t.open) t.open = d.frame;
+        if (heardGroup(t.ns, t.open, t.w)) { t.hit = true; t.ns.forEach(use); tally(g, i, true); }
+        else if (dt < -.5) { t.miss = true; tally(g, i, false); }
+      });
+    }
+  } else if (wt && wt.groups[wt.i]) {
+    const t = wt.groups[wt.i], own = t.ns.map(n => n + MIDI0), along = t.w.map(n => n + MIDI0), f = d.frame;
+    t.ns.forEach(n => {
+      const s = d.notes[n + MIDI0];
+      if (!s || s.last <= wt.since) return;
+      // нота из только что взятой группы: ждём нового удара, а не хвоста прежнего
+      if (wt.prev.has(n) && s.start < wt.since + 6 && f - wt.since < 12) return;
+      if (d.struck(n + MIDI0, Math.min(4, f - wt.since), own, along)) got(n);
+    });
+  }
+}
+function tally(g, i, ok) {
+  if (g.pass !== hear.pass) { if (hear.pass >= 0 && hear.tot) hear.text = `до этого ${hear.hit} из ${hear.tot}` + (hear.tot >= 4 && hear.hit / hear.tot >= .9 ? ' ✓' : ''); hear.pass = g.pass; hear.hit = 0; hear.tot = 0; }
+  hear.tot++;
+  if (ok) { hear.hit++; g.tg[i].ns.forEach(flash); if (g === cur && S.mode !== 'left') ring(i); }
+  hearText();
+}
+// режим «жду тебя»
+function waitMark() {
+  if (!wt || !figd) return;
+  for (let i = 0; i < wt.i; i++) if (S.mode !== 'left') ring(i);
+  const t = wt.groups[wt.i];
+  if (t) figd.dot.setAttribute('cx', figd.X(t.t));
+}
+function got(n) {
+  const t = wt.groups[wt.i];
+  if (!t || wt.closing || !t.ns.includes(n) || wt.got.has(n)) return;
+  wt.got.add(n); flash(n);
+  if (wt.got.size >= (t.ns.length < 3 ? t.ns.length : t.ns.length - 1)) { wt.closing = true; wt.since = mic.det ? mic.det.frame : 0; setTimeout(waitNext, 120); }
+  else paint(wt.g, 0);
+}
+function waitNext() {
+  if (!wt) return;
+  if (!wt.closing) wt.since = mic.det ? mic.det.frame : 0;     // пропуск кнопкой
+  wt.prev = new Set(wt.groups[wt.i] ? wt.groups[wt.i].ns : []); wt.closing = false;
+  wt.i++; wt.got = new Set();
+  if (wt.i >= wt.groups.length) {
+    wt.i = 0;
+    if (pin === null) { wt.k = (wt.k + 1) % seq.length; if (wt.k === 0) wt.pass++; } else wt.pass++;
+    idle();
+  } else { paint(wt.g, 0); waitMark(); }
+  hearText();
+}
+function tapped(n) { if (wt && !playing) got(n); }
+
+// ---------- занятие на сегодня
+const dayDone = d => DAYS[d].s.every((x, i) => (S.done[d] || [])[i]);
+function stepTime(dt) {
+  const key = S.day + '-' + S.step, was = Math.floor(S.secs[key] || 0);
+  S.secs[key] = (S.secs[key] || 0) + dt;
+  if (Math.floor(S.secs[key]) === was) return;
+  const stp = DAYS[S.day].s[S.step];
+  if (S.secs[key] >= stp.min * 60 && !(S.done[S.day] || [])[S.step]) { markDone(S.day, S.step); today(); }
+  else stepFill();
+  if (was % 10 === 9) save();
+}
+function markDone(d, i) { S.done[d] = S.done[d] || []; S.done[d][i] = true; save(); }
+function stepFill() {
+  [...$('steps').children].forEach((b, i) => {
+    const stp = DAYS[S.day].s[i], done = (S.done[S.day] || [])[i];
+    b.style.setProperty('--p', (done ? 100 : Math.min(100, (S.secs[S.day + '-' + i] || 0) / (stp.min * 60) * 100)) + '%');
+    b.classList.toggle('done', !!done);
+  });
+}
+function today() {
+  const day = DAYS[S.day];
+  $('courseBtn').textContent = `Занятие\u00a0${S.day + 1} из\u00a028`;
+  $('steps').replaceChildren(...day.s.map((stp, i) => {
+    const b = document.createElement('button'), a = document.createElement('span'), m = document.createElement('small');
+    a.textContent = stp.n; m.textContent = 'до\u00a0' + stp.min + '\u00a0мин'; b.append(a, m);
+    b.setAttribute('aria-pressed', i === S.step);
+    b.onclick = () => applyStep(i);
+    return b;
+  }));
+  stepFill();
+  const all = dayDone(S.day);
+  $('stepText').textContent = nb(all ? (S.day < 27 ? `Занятие закрыто. Следующее — «${DAYS[S.day + 1].t}».` : 'Курс пройден. Дальше играй сет как хочешь.') : day.s[S.step].d);
+  $('stepDone').textContent = all ? 'Следующее занятие' : 'Получается, дальше';
+  $('stepDone').hidden = all && S.day >= 27;
+}
+function applyStep(i) {
+  halt(); S.step = i;
+  const p = DAYS[S.day].s[i].set;
+  if (p) {
+    S.route = p.r; S.part[p.r] = p.p; S.mode = p.m; S.hint = p.h; S.turn = !!p.turn;
+    if (p.v) S.pool = p.v.slice();
+    // шаг может выключить звук приложения; на следующем шаге звук возвращается каким был
+    if (p.snd) { if (!S.sndWas) S.sndWas = S.snd; S.snd = Object.assign({}, p.snd); } else if (S.sndWas) { S.snd = S.sndWas; delete S.sndWas; }
+    build(); pin = p.pin === undefined ? null : p.pin;
+  }
+  $('strip').dataset.b = ''; buildPicks(); today(); refresh(1);
+}
+$('stepDone').onclick = () => {
+  if (dayDone(S.day)) { if (S.day < 27) { S.day++; applyStep(0); } return; }
+  markDone(S.day, S.step);
+  const next = DAYS[S.day].s.findIndex((x, i) => !(S.done[S.day] || [])[i]);
+  if (next >= 0) applyStep(next); else { halt(); today(); refresh(1); }
+};
+function course() {
+  $('weeks').replaceChildren(...WEEKS.map((w, wi) => {
+    const box = document.createElement('div'), h = document.createElement('h3'), g = document.createElement('span'), days = document.createElement('div');
+    h.textContent = `Этап ${wi + 1}. ${w[0]}`; g.textContent = w[1]; h.append(g); days.className = 'days';
+    for (let d = wi * 7; d < wi * 7 + 7; d++) {
+      const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span');
+      n.textContent = d + 1; t.textContent = DAYS[d].t; b.append(n, t);
+      b.classList.toggle('done', dayDone(d)); b.setAttribute('aria-pressed', d === S.day);
+      b.onclick = () => { S.day = d; const first = DAYS[d].s.findIndex((x, i) => !(S.done[d] || [])[i]); applyStep(Math.max(0, first)); $('course').close(); };
+      days.append(b);
+    }
+    box.append(h, days); return box;
+  }));
+}
+$('courseBtn').onclick = () => { course(); $('course').showModal(); };
+$('courseClose').onclick = () => $('course').close();
+$('course').onclick = e => { if (e.target === $('course')) $('course').close(); };
+
+// ---------- кнопки
+function group(id, items, fn) {
+  $(id).replaceChildren(...items.map(([k, t]) => { const b = document.createElement('button'); b.textContent = t; b.dataset.k = k; b.onclick = () => fn(k); return b; }));
+}
+function mark(id, on) { for (const b of $(id).children) b.setAttribute('aria-pressed', on(b.dataset.k)); }
+function buildPicks() {
+  group('parts', Object.entries(route().parts).map(([k, p]) => [k, p.n]), k => { halt(); S.part[S.route] = k; pin = null; build(); refresh(1); });
+}
+function refresh(re) {
+  save(); document.documentElement.dataset.route = S.route;
+  mark('routes', k => k === S.route); mark('parts', k => k === S.part[S.route]); mark('modes', k => k === S.mode); mark('hints', k => +k === S.hint);
+  mark('snd', k => S.snd[k]); mark('vars', k => S.pool.includes(k));
+  const melodic = S.mode === 'theme' || S.mode === 'vars';
+  $('vars').style.display = S.mode === 'vars' ? '' : 'none';
+  $('turn').style.visibility = melodic ? '' : 'hidden'; $('turn').setAttribute('aria-pressed', S.turn);
+  $('bpm').textContent = Math.round(route().bpm * S.tempo / 100);
+  if (re) {
+    const was = playing;
+    halt(); $('run').textContent = '0:00'; passVar = {}; hearReset();
+    wt = mic.on && checking() ? {k: pin !== null ? pin : 0, i: 0, pass: 0, got: new Set(), prev: new Set(), closing: false, since: mic.det ? mic.det.frame + 3 : 0, groups: [], g: null} : null;
+    idle();
+    if (was) start();
+  }
+  hearText();
+}
+group('routes', Object.entries(ROUTE).map(([k, r]) => [k, r.n]), k => { halt(); S.route = k; pin = null; build(); buildPicks(); refresh(1); });
+group('modes', MODES, k => { S.mode = k; refresh(1); });
+group('hints', HINT.map((t, i) => [i, t]), k => { S.hint = +k; refresh(1); });
+group('snd', [['L', 'Левая'], ['R', 'Правая'], ['M', 'Метроном']], k => { S.snd[k] = !S.snd[k]; refresh(); });
+group('vars', Object.entries(VARS).map(([k, v]) => [k, v.n]), k => {
+  if (S.pool.includes(k)) { if (S.pool.length > 1) S.pool = S.pool.filter(x => x !== k); } else S.pool = S.pool.concat(k);
+  passVar = {}; refresh(); if (!playing) idle();
+});
+$('turn').onclick = () => { S.turn = !S.turn; refresh(1); };
+$('tempo').value = S.tempo;
+$('tempo').oninput = e => { if (playing) { const b = beatNow(); S.tempo = +e.target.value; b0 = b; base = ac.currentTime; } else S.tempo = +e.target.value; refresh(); };
+$('play').onclick = () => { if (playing) { halt(); refresh(1); } else start(), hearText(); };
+$('mic').onclick = () => { if (mic.on) micOff(); else micOn(); };
+$('skip').onclick = waitNext;
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { halt(); refresh(1); } });
+new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentElement);
+
+build(); buildPicks();
+if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
+window.sevenChords = {S, ROUTE, DAYS, VARS, applyStep, start, halt, get wt() { return wt; }, get mic() { return mic; }, get segs() { return segs; }, get seq() { return seq; }};
+}
+</script>
+</body>
+</html>
