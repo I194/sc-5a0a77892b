@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js?v=202612221517"></script>
+<script src="listen.js?v=202612221543"></script>
 <script>
 'use strict';
 {
@@ -904,7 +904,7 @@ async function micOn() {
   mic.src = ac.createMediaStreamSource(mic.stream); mic.an = ac.createAnalyser(); mic.an.fftSize = 8192; mic.src.connect(mic.an);
   // немой выход: без него часть браузеров не обсчитывает ветку, которая никуда не ведёт
   mic.mute = ac.createGain(); mic.mute.gain.value = 0; mic.an.connect(mic.mute); mic.mute.connect(ac.destination);
-  mic.det = new Listen.Detector(ac.sampleRate, 8192, LO + MIDI0, HI + MIDI0); mic.buf = new Float32Array(8192);
+  mic.det = new Listen.Detector(ac.sampleRate, 8192, LO + MIDI0, HI + MIDI0); mic.buf = new Float32Array(8192); mic.top = -50;
   mic.on = true; mic.timer = setInterval(listenTick, 40);
   $('mic').setAttribute('aria-pressed', true); $('lvl').hidden = false;
   refresh(1);
@@ -933,7 +933,9 @@ function heardGroup(ns, since, w) {
 function listenTick() {
   const d = mic.det;
   mic.an.getFloatTimeDomainData(mic.buf); d.push(mic.buf);
-  const lv = Math.round(Math.max(0, Math.min(100, (20 * Math.log10(d.rms + 1e-6) + 60) * 2)) / 4) * 4;
+  // шкала меряется от самого громкого звука с момента включения: у разных устройств уровень микрофона отличается в десятки раз
+  const db = 20 * Math.log10(d.rms + 1e-7); if (db > mic.top) mic.top = db;
+  const lv = Math.round(Math.max(0, Math.min(100, (db - mic.top + 35) / 35 * 100)) / 4) * 4;
   if (lv !== mic.lv) $('lvl').firstChild.style.width = (mic.lv = lv) + '%';
   if (playing) {
     const b = beatNow(), sp = spb();
@@ -1110,7 +1112,7 @@ new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentEleme
 build(); buildPicks();
 if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-22 15:17';
+const BUILD = '2026-12-22 15:43';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
