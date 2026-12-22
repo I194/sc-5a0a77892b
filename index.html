@@ -67,6 +67,7 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 #beats i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25)}
 #beats i.on{background:var(--sun)}
 #fig{width:100%;height:clamp(84px,15vh,170px);display:block}
+#fig.lh{height:clamp(124px,20vh,170px)}
 #pname{font-size:21px;font-weight:700;line-height:1.2;margin:6px 0 0}
 #pdesc{font:400 17px/1.4 var(--text);margin:4px 0 0;max-width:62ch}
 #vars{margin:6px 0 0 -4px}
@@ -104,6 +105,12 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 
 /* клавиатура */
 .key{display:flex;gap:4px 16px;font-size:13px;flex-wrap:wrap;padding:0 20px 5px}
+#hd{display:flex;align-items:center}
+#ver{margin-right:14px}
+#ver:empty{display:none}
+#ver{min-height:0;padding:0;border-radius:0;font-size:13px;opacity:.75;white-space:nowrap}
+#ver:disabled{cursor:default}
+#ver.new{opacity:1;font-weight:700;text-decoration:underline;color:var(--sun)}
 .key b{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 #kb{position:relative;height:clamp(140px,min(27vh,24vw),250px);background:#0b1216;touch-action:none;overflow:hidden}
 #kb button{position:absolute;top:0;margin:0;padding:0 0 6px;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;touch-action:none;font-size:16px;font-weight:600;line-height:1.2}
@@ -115,12 +122,15 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 #kb .T{background:var(--pass);color:#1d1a10}
 #kb .hit{box-shadow:inset 0 0 0 5px var(--keyink)}
 #kb .b.hit{box-shadow:inset 0 0 0 4px #fff}
-#kb .tg{box-shadow:inset 0 0 0 3px var(--keyink),inset 0 0 0 9px #fff,inset 0 0 0 11px var(--keyink)}
+#kb .tg{box-shadow:inset 0 0 0 2px var(--keyink),inset 0 0 0 5px #fff,inset 0 0 0 6px var(--keyink)}
+#kb .tg{padding-bottom:10px}
 #kb .ok{box-shadow:inset 0 0 0 6px var(--ok)}
-#kb em{font-style:normal;font-size:26px;font-weight:700;line-height:1.1}
+#kb em{font-style:normal;font-size:26px;font-weight:700;line-height:1.1;white-space:pre-line;text-align:center}
+#kb em.two{font-size:22px;line-height:28px}
+#kb .b em.two{font-size:14px;line-height:18px}
 #kb .mid span{font-weight:700;border-bottom:3px solid var(--red)}
 @media(max-height:680px) and (min-width:900px){#kb{height:24vh}}
-@media(max-height:720px) and (min-width:900px){#fig{height:76px}header,#today{padding-block:3px}.ctl{padding-bottom:4px}}
+@media(max-height:720px) and (min-width:900px){#fig{height:76px}#fig.lh{height:132px}header,#today{padding-block:3px}.ctl{padding-bottom:4px}}
 @media(max-width:900px){#kb button{font-size:12px}#kb em{font-size:17px}}
 
 /* курс */
@@ -150,7 +160,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <header>
 <h1 class="vh">Семь аккордов</h1>
 <div class="pick" id="routes" role="group" aria-label="Пьеса"></div>
-<button id="courseBtn" aria-haspopup="dialog"></button>
+<span id="hd"><button id="ver" type="button"></button><button id="courseBtn" aria-haspopup="dialog"></button></span>
 </header>
 
 <section id="today" aria-label="Текущее занятие">
@@ -193,7 +203,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 
 <div>
-<div class="key"><span><b style="background:#74a0b1;background:color-mix(in srgb,var(--field) 60%,#fff)"></b>левая рука</span><span><b style="background:var(--sun)"></b>опора: на ней можно стоять</span><span><b style="background:var(--red)"></b>неустойчивая: тянет на соседнюю опору</span><span><b style="background:var(--pass)"></b>проходная: на ней не стой</span></div>
+<div class="key"><span><b style="background:#74a0b1;background:color-mix(in srgb,var(--field) 60%,#fff)"></b>левая рука: по цифрам, одинаковые — вместе</span><span><b style="background:var(--sun)"></b>опора: на ней можно стоять</span><span><b style="background:var(--red)"></b>неустойчивая: тянет на соседнюю опору</span><span><b style="background:var(--pass)"></b>проходная: на ней не стой</span></div>
 <div id="kb"></div>
 </div>
 </div>
@@ -209,7 +219,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js"></script>
+<script src="listen.js?v=202612221433"></script>
 <script>
 'use strict';
 {
@@ -246,10 +256,10 @@ function evs(str) {
   return out.sort((x, y) => x.t - y.t || x.n - y.n);
 }
 // клетка: аккорды «имя:доли|имя:доли», левая рука, мелодия из записи, слова о ней
-function cell(ch, lh, m, w) {
+function cell(ch, lh, m, w, l) {
   let t = 0;
   const subs = ch.split('|').map(s => { const [n, b] = s.split(':'); const o = {n, b: +(b || 4), t}; t += o.b; return o; });
-  return {subs, b: t, lh: evs(lh), m: evs(m), w: w || ''};
+  return {subs, b: t, lh: evs(lh), m: evs(m), w: w || '', l: l || ''};
 }
 const chordAt = (c, t) => c.subs.find(s => t < s.t + s.b - 1e-6) || c.subs[c.subs.length - 1];
 const subAt = (c, t) => Math.max(0, c.subs.indexOf(chordAt(c, t)));
@@ -260,7 +270,7 @@ const BY = {
   c1: cell('Fmaj7', stride('F2', 'A3 C4 E4', 'C3'), '1 E5 1.5, 2.5 E5 .5, 3 E5 .5, 3.5 F5 .75, 4.25 D5 .5, 4.75 C5 .25', 'Одна нота три раза, шаг вверх и спуск. Вся тема вырастает из этого такта.'),
   c2: cell('G/F', stride('F2', 'G3 B3 D4', 'G2'), '1 D5 2.75, 4 G4 .25, 4.25 B4 .25, 4.5 C5 .5', 'Длинная нота. В конце три быстрые ведут в следующий такт.'),
   c3: cell('Em7', stride('E2', 'G3 B3 D4', 'B2'), '1 D5 .5, 1.5 D5 1, 2.5 D5 .5, 3 D5 .5, 3.5 E5 .75, 4.25 C5 .5, 4.75 B4 .25', 'Первый такт ещё раз, на ступень ниже.'),
-  c4: cell('Am7:2|Dm7:1|G7:1', '1 A2 2, 2 G3 C4 E4 1, 3 D3 A3 C4 1, 4 G2 G3 B3 1', '1 A4 1, 2 B4 .5, 2.5 C5 .5, 3 D5 1, 4 B4 .5, 4.5 A4 .5', 'Вверх по ступеням до D и назад. Под этим тактом три аккорда.'),
+  c4: cell('Am7:2|Dm7:1|G7:1', '1 A2 2, 2 G3 C4 E4 1, 3 D3 A3 C4 1, 4 G2 D3 F3 1', '1 A4 1, 2 B4 .5, 2.5 C5 .5, 3 D5 1, 4 B4 .5, 4.5 A4 .5', 'Вверх по ступеням до D и назад. Под этим тактом три аккорда.', 'Бас на раз, аккорд на два. На три и на четыре — ещё по аккорду: три клавиши разом, рука шагает вниз.'),
   c5: cell('Cmaj7:2|C7:2', '1 C3 2, 2 G3 B3 E4 1, 3 C3 2, 4 G3 Bb3 E4 1', '1 B4 1.5, 4 E5 .5, 4.5 D5 .5', 'Дом. Две последние ноты зовут тему обратно.'),
   r1: cell('Dm7', stride('D3', 'F3 A3 C4', 'A2'), '1 G5 .75, 1.75 F5 .5, 2.25 F5 .25, 2.5 E5 .5, 3 F5 1, 4 F5 .25, 4.25 G5 .25, 4.5 A5 .5', 'Фигура качается вокруг одной ноты и в конце делает три шага вверх.'),
   r2: cell('Em7', stride('E3', 'G3 B3 D4', 'B2'), '1 A5 .5, 1.5 G5 .75, 2.25 G5 .5, 2.75 F#5 .25, 3 G5 1, 4 G5 .25, 4.25 A5 .25, 4.5 B5 .5', 'Та же фигура на ступень выше. Чёрная F♯ только задевается.'),
@@ -296,11 +306,11 @@ const RAIN = {
   e: cell('Em7:8', vamp('E3', 'G3 B3 D4', 'B3'), '2 B4 .5, 2.5 A4 .5, 3 B4 1, 4 E4 .5, 4.5 F#4 .5, 5 G4 .5, 5.5 D5 1, 6.5 B4 2.5', 'Тот же мотив, ниже. Заканчивается длинной B.'),
   g: cell('Gm7:8', vamp('G2', 'Bb2 D3 F3', 'D3'), '2 Bb4 .5, 2.5 A4 .5, 3 Bb4 1, 4 D4 .5, 4.5 Eb4 .5, 5 F4 .5, 5.5 D5 1, 6.5 Bb4 1, 7.5 A4 .5, 8 G4 .5, 8.5 A4 .5', 'Мотив в третий раз, теперь с чёрными B♭ и E♭.'),
   d: cell('Dm7:8', vamp('D3', 'F3 A3 C4', 'A3'), '1 D4 1.5, 2.5 E4 .5, 3 F4 3', 'Три ноты вверх, последняя длинная. До конца аккорда мелодия молчит.'),
-  e1: cell('F7', '1 F2 4, 1 A3 C4 Eb4 4', '3 A4 .67, 3.67 G4 .67, 4.33 E4 .67', 'Три ноты вниз. Последняя уже принадлежит следующему аккорду.'),
-  e2: cell('E7', '1 E2 4, 1 G#3 B3 D4 4', '1 D4 3, 4 E4 1', 'Длинная D, в конце шаг вверх.'),
-  e3: cell('Bb6', '1 Bb2 4, 1 G3 Bb3 D4 4', '3.75 A4 .75, 4.5 G4 .25, 4.75 F4 .25', 'Снова три ноты вниз.'),
-  e4: cell('D7sus4', '1 D3 4, 1 A3 C4 4', '1 G4 3, 4 E4 .5, 4.75 E4 .25', 'Остановка. В этом аккорде нет ни мажора, ни минора.'),
-  e5: cell('E7:8', '1 E2 8, 1 G#3 D4 8', '1 B4 4, 5 G#4 3', 'Выдох перед возвратом в Am7.')
+  e1: cell('F7', '1 F2 4, 2 A3 C4 Eb4 3', '3 A4 .67, 3.67 G4 .67, 4.33 E4 .67', 'Три ноты вниз. Последняя уже принадлежит следующему аккорду.'),
+  e2: cell('E7', '1 E2 4, 2 G#3 B3 3', '1 D4 3, 4 E4 1', 'Длинная D, в конце шаг вверх.'),
+  e3: cell('Bb6', '1 Bb2 4, 2 G3 Bb3 D4 3', '3.75 A4 .75, 4.5 G4 .25, 4.75 F4 .25', 'Снова три ноты вниз.'),
+  e4: cell('D7sus4', '1 D3 4, 2 A3 C4 3', '1 G4 3, 4 E4 .5, 4.75 E4 .25', 'Остановка. В этом аккорде нет ни мажора, ни минора.'),
+  e5: cell('E7:8', '1 E2 8, 2 G#3 D4 7', '1 B4 4, 5 G#4 3', 'Выдох перед возвратом в Am7.')
 };
 const MX = {
   cmaj: cell('Cmaj7', stride('C3', 'G3 B3 E4', 'G2'), '1 B4 3', 'Дом. Здесь можно задержаться.'),
@@ -323,8 +333,8 @@ const ROUTE = {
     bells: one('Колокольчики', 'Левая та же, что в теме: три ноты вверх, четвёртая повисает.', [SIX.b1, SIX.b2, SIX.b3, SIX.b4]),
     fall: one('Спуск', 'Бас спускается по четырём ступеням: A, G, F, E. Верхняя B не меняется.', [SIX.f1, SIX.f2, SIX.f3, SIX.f4])}},
   rain: {n: NM.rain, bpm: 96, parts: {
-    theme: one('Тема', 'Нижняя нота на раз, три средние вместе между «два» и «три», верхняя на четыре. Рука не меняет форму, она переезжает.', [RAIN.a, RAIN.e, RAIN.g, RAIN.d]),
-    end: one('Концовка', 'Каждый аккорд берётся один раз и держится весь такт.', [RAIN.e1, RAIN.e2, RAIN.e3, RAIN.e4, RAIN.e5])}},
+    theme: one('Тема', 'Нижняя нота на раз, три клавиши разом между «два» и «три», средняя из них на четыре. Рука не меняет форму, она переезжает.', [RAIN.a, RAIN.e, RAIN.g, RAIN.d]),
+    end: one('Концовка', 'Бас на раз, аккорд на два. Рука переезжает к аккорду, поэтому бас держи правой педалью.', [RAIN.e1, RAIN.e2, RAIN.e3, RAIN.e4, RAIN.e5])}},
   mix: {n: 'Мосты', bpm: 80, parts: {
     'by-six': join('Bygone → Sixth', [BY.c4, MX.cmaj], NM.by, [MX.gb], [SIX.s1, SIX.s2], NM.six),
     'six-by': join('Sixth → Bygone', [SIX.s3, SIX.s4], NM.six, [BY.c5], [BY.c1, BY.c2], NM.by),
@@ -368,7 +378,7 @@ const DAYS = [
     st(5, 'Одна нота', 'В тишине после четвёртой ноты ставь правой одну жёлтую.', 'six', 'theme', 'free', 0)]},
   {t: 'Raining: одна форма руки', s: [
     st(4, 'Повтор', 'Круг Sixth Station левой рукой.', 'six', 'theme', 'left', 0),
-    st(10, 'Левая рука', 'Рука стоит одной формой и переезжает с аккорда на аккорд. Нижняя нота, три средние, верхняя.', 'rain', 'theme', 'left', 0),
+    st(10, 'Левая рука', 'Рука стоит одной формой и переезжает с аккорда на аккорд. Нижняя нота, три клавиши разом, средняя из них.', 'rain', 'theme', 'left', 0),
     st(5, 'Одна нота', 'Правой одна жёлтая на аккорд. На Gm7 попробуй чёрную.', 'rain', 'theme', 'free', 0)]},
   {t: 'Bygone Days: подъём', s: [
     st(5, 'По названиям', 'Круг Bygone Days левой. Клавиши погашены, смотри только на название аккорда.', 'by', 'theme', 'left', 1),
@@ -566,6 +576,17 @@ function targets(c, ns) {
   out.forEach(g => { g.w = left ? [] : c.lh.filter(o => Math.abs(o.t - g.t) < 1e-6).map(o => o.n); });
   return out;
 }
+// Левая рука в клетке: группы нот, которые берутся разом, по порядку. Номера идут через всю клетку.
+// Если вторая половина клетки повторяет первую, номера идут заново: рисунок один и тот же.
+function lhGroups(c) {
+  if (c.lg) return c.lg;
+  const gs = [];
+  c.lh.forEach(o => { const g = gs[gs.length - 1]; if (g && Math.abs(g.t - o.t) < 1e-6) { g.ns.push(o.n); g.os.push(o); } else gs.push({t: o.t, ns: [o.n], os: [o]}); });
+  const h = gs.length / 2;
+  const again = gs.length > 2 && gs.length % 2 === 0 && gs.slice(0, h).every((g, i) => Math.abs(gs[i + h].t - g.t - c.b / 2) < 1e-6 && gs[i + h].ns.join() === g.ns.join());
+  gs.forEach((g, i) => { g.i = (again ? i % h : i) + 1; });
+  return c.lg = gs;
+}
 const checking = () => S.mode !== 'free';
 
 // ---------- клавиатура
@@ -591,7 +612,7 @@ function mk(n, x, wd, c) {
 }
 function label(n, o) {
   const b = keys[n]; b.replaceChildren();
-  if (o) { const e = document.createElement('em'); e.textContent = o; b.append(e); }
+  if (o) { const e = document.createElement('em'); e.textContent = o; e.classList.toggle('two', String(o).includes('\n')); b.append(e); }
   if (b.dataset.c === 'w' || o || /[LSKT]/.test(b.className.replace(b.dataset.c, ''))) {
     const t = document.createElement('span'); t.textContent = n % 12 === 0 ? 'C' + (2 + n / 12) : NAME[n % 12]; b.append(t);
   }
@@ -607,16 +628,18 @@ function paint(g, si) {
   for (const n in keys) { const k = keys[n].classList; keys[n].className = keys[n].dataset.c + (k.contains('hit') ? ' hit' : '') + (k.contains('ok') ? ' ok' : ''); }
   const ord = {}, c = g.c, sub = c.subs[si];
   if (S.hint === 0) {
-    let lh = c.lh.filter(o => o.t >= sub.t - 1e-6 && o.t < sub.t + sub.b - 1e-6);
-    if (!lh.length) lh = c.lh;
-    lh.forEach(o => keys[o.n].classList.add('L'));
-    if (S.mode === 'left') { let i = 0, last = null; lh.forEach(o => { if (o.t !== last) { i++; last = o.t; } if (!(o.n in ord)) ord[o.n] = i; }); }
+    // левая рука: на клавише все её номера по порядку; одинаковый номер на нескольких клавишах — они берутся разом
+    const at = {};
+    let gs = lhGroups(c).filter(q => q.t >= sub.t - 1e-6 && q.t < sub.t + sub.b - 1e-6);
+    if (!gs.length) gs = lhGroups(c);
+    gs.forEach(q => q.ns.forEach(n => { keys[n].classList.add('L'); at[n] = at[n] || []; if (!at[n].includes(q.i)) at[n].push(q.i); }));
+    for (const n in at) ord[n] = at[n].slice(0, 2).join('\n');
     const top = Math.max(...c.lh.map(o => o.n));
     if (S.mode === 'free') {
       for (let n = Math.max(top + 1, 24); n <= HI; n++) { const k = kind(sub.n, n); if (k !== 'T') keys[n].classList.add(k); }
     } else if (S.mode !== 'left') {
-      let i = 0;
-      g.ns.forEach(o => { if (o.n in ord) return; ord[o.n] = ++i; keys[o.n].classList.remove('L'); keys[o.n].classList.add(o.k); });
+      let i = 0; const seen = {};
+      g.ns.forEach(o => { if (seen[o.n]) return; seen[o.n] = 1; ord[o.n] = ++i; keys[o.n].classList.remove('L'); keys[o.n].classList.add(o.k); });
     }
   }
   if (wt && wt.g === g && wt.groups[wt.i]) wt.groups[wt.i].ns.forEach(n => { if (!wt.got.has(n)) keys[n].classList.add('tg'); });
@@ -641,9 +664,33 @@ function fig(ns, beats) {
   });
   el('path', {d, fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
   const dots = ns.map(o => el('circle', {cx: X(o.t), cy: Y(o.n), r, fill: o.k === 'K' ? '#e2412e' : o.k === 'S' ? '#f6c445' : '#fbe6ad', stroke: '#8fe0b0', 'stroke-width': 0}));
-  figd = {dot: el('circle', {r: 6, cy: H - 7, cx: -20, fill: '#fff'}), X, dots};
+  const dot = el('circle', {r: 6, cy: H - 7, cx: -20, fill: '#fff'});
+  figd = {X, dots, at: x => dot.setAttribute('cx', x)};
 }
-const ring = i => { if (figd && figd.dots[i]) figd.dots[i].setAttribute('stroke-width', 5); };
+// Схема левой руки: по горизонтали счёт (вертикальные линии — доли), по вертикали клавиши.
+// Что стоит столбиком, берётся разом; хвост за точкой — сколько клавишу держать; номер сверху тот же, что на клавишах.
+function figL(c) {
+  const s = $('fig'); s.replaceChildren(); figd = null;
+  if (S.hint === 2) return;
+  const Wd = s.clientWidth, H = s.clientHeight, ps = [...new Set(c.lh.map(o => o.n))].sort((a, b) => a - b);
+  const r = Wd < 520 || innerWidth >= 900 ? 6 : 8, top = 36 + r, bot = H - 8 - r, step = Math.min(18, (bot - top) / Math.max(1, ps.length - 1));
+  const mid = (top + bot) / 2, X = t => 18 + t / c.b * (Wd - 36), Y = n => mid + ((ps.length - 1) / 2 - ps.indexOf(n)) * step;
+  const el = (t, a, to) => { const e = document.createElementNS(SV, t); for (const k in a) e.setAttribute(k, a[k]); (to || s).append(e); return e; };
+  for (let t = 0; t < c.b; t++) el('line', {x1: X(t), x2: X(t), y1: 28, y2: H - 2, stroke: '#fff', 'stroke-width': t % 4 ? 1 : 2, opacity: t % 4 ? .28 : .55});
+  const gs = lhGroups(c), rr = Math.min(r, Math.max(3.5, step / 2 - .5));
+  gs.forEach(g => g.os.forEach(o => el('line', {x1: X(o.t), x2: Math.max(X(o.t), X(o.t + o.d) - rr - 3), y1: Y(o.n), y2: Y(o.n), stroke: '#d6e6ec', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .4})));
+  const dots = gs.map(g => {
+    const box = el('g', {fill: '#d6e6ec', stroke: '#8fe0b0', 'stroke-width': 0});
+    g.ns.forEach(n => el('circle', {cx: X(g.t), cy: Y(n), r: rr}, box));
+    el('text', {x: X(g.t), y: 20, 'text-anchor': 'middle', fill: '#fff', 'font-size': 20, 'font-weight': 700}).textContent = g.i;
+    return box;
+  });
+  const line = el('line', {x1: -20, x2: -20, y1: 28, y2: H - 2, stroke: '#fff', 'stroke-width': 2, opacity: .9});
+  figd = {X, dots, at: x => { line.setAttribute('x1', x); line.setAttribute('x2', x); },
+    // в ожидании бегущей линии нет: белым обведена группа, которую сейчас ждём
+    expect: i => { line.setAttribute('x1', -20); line.setAttribute('x2', -20); dots.forEach((b, j) => { if (!b.dataset.ok) { b.setAttribute('stroke', '#fff'); b.setAttribute('stroke-width', j === i ? 2.5 : 0); } }); }};
+}
+const ring = i => { const e = figd && figd.dots[i]; if (e) { e.setAttribute('stroke', '#8fe0b0'); e.setAttribute('stroke-width', 5); e.dataset.ok = 1; } };
 
 // ---------- звук: каждая нота рассчитана как струна с затухающими обертонами
 let ac, out;
@@ -655,15 +702,20 @@ function audio() {
     const L = Math.floor(ac.sampleRate * 1.6), ir = ac.createBuffer(2, L, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < L; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3) * .25; }
     rv.buffer = ir; out.connect(comp); out.connect(rv); rv.connect(rg); rg.connect(comp); comp.connect(ac.destination);
+    // Safari на iPad сам ставит движок на паузу (запрос микрофона, звонок, смена наушников): пока он нужен, будим обратно
+    ac.onstatechange = () => { if (playing || mic.on || mic.starting) wake(); };
   }
   clearTimeout(restT);
-  if (ac.state !== 'running') ac.resume();
+  wake();
 }
+function wake() { try { if (ac && ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+// разбудить движок может только касание: ловим любое, пока он нужен
+['pointerdown', 'touchend', 'click'].forEach(k => document.addEventListener(k, () => { if (playing || mic.on || mic.starting) wake(); }, true));
 // Звуковой движок работает, только пока есть что играть или кого слушать: иначе он зря держит звуковой тракт включённым.
 let restT = 0;
 function rest(now) {
   clearTimeout(restT);
-  restT = setTimeout(() => { if (ac && !playing && !mic.on && ac.state === 'running') ac.suspend(); }, now ? 0 : 4000);
+  restT = setTimeout(() => { if (ac && !playing && !mic.on && !mic.starting && ac.state === 'running') ac.suspend(); }, now ? 0 : 4000);
 }
 function str(n) {
   if (buf[n]) return buf[n];
@@ -671,8 +723,10 @@ function str(n) {
   for (let h = 1; h <= (n < 20 ? 12 : 8); h++) {
     const fr = f * h * Math.sqrt(1 + .0004 * h * h);
     if (fr > 9000) break;
-    const g = Math.pow(h, -1.5) * (h === 7 ? .3 : 1), dc = Math.pow(2, (n - 12) / 24) * (.55 + .35 * h), w = 2 * Math.PI * fr / sr;
-    for (let i = 0; i < L; i++) a[i] += Math.sin(w * i) * g * Math.exp(-dc * i / sr);
+    // выше C4 обертоны слабеют круче: у рояля верх почти чистый тон, а с ровным спадом он звенит и режет слух
+    const g = Math.pow(h, -1.5 - Math.max(0, n - 24) / 24 * 1.4) * (h === 7 ? .3 : 1), dc = Math.pow(2, (n - 12) / 24) * (.55 + .35 * h), w = 2 * Math.PI * fr / sr;
+    // струна гаснет в два приёма: быстрый спад после удара и долгий тихий хвост, который слышно на педали
+    for (let i = 0; i < L; i++) { const t = i / sr; a[i] += Math.sin(w * i) * g * (.75 * Math.exp(-dc * t) + .25 * Math.exp(-dc * .3 * t)); }
   }
   for (let i = 0; i < 110; i++) a[i] *= i / 110;
   for (let i = 0; i < 2000; i++) a[L - 1 - i] *= i / 2000;
@@ -681,8 +735,8 @@ function str(n) {
 const live = new Set();
 function tone(n, t, d, v) {
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = str(n);
-  g.gain.setValueAtTime(v * .55, t); g.gain.setValueAtTime(v * .55, t + d); g.gain.setTargetAtTime(0, t + d, .18);
-  s.connect(g); g.connect(out); s.start(t); s.stop(t + d + 1.2); live.add(s); s.onended = () => live.delete(s);
+  g.gain.setValueAtTime(v * .55, t); g.gain.setValueAtTime(v * .55, t + d); g.gain.setTargetAtTime(0, t + d, .3);
+  s.connect(g); g.connect(out); s.start(t); s.stop(t + d + 2); live.add(s); s.onended = () => live.delete(s);
 }
 function click(t, a) {
   const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = a ? 1500 : 1050;
@@ -703,8 +757,11 @@ function addSeg() {
   g.tg = checking() ? targets(c, g.ns) : [];
   segs.push(g);
   const low = Math.min(...c.lh.map(o => o.n));
-  c.lh.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, h: 'L', v: o.sz > 1 ? .28 : o.n === low ? .5 : .36}));
-  g.ns.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, h: 'R', v: .7, q: yours}));
+  // Правая педаль: нота звучит до смены аккорда, даже если клавишу уже отпустили (p — сколько долей она звучит).
+  // Громкость рук подобрана по расчёту слышимой громкости: мелодия чуть выше аккорда, бас рядом с ней.
+  const ped = o => { const sub = chordAt(c, o.t); return Math.max(o.d, sub.t + sub.b - o.t); };
+  c.lh.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'L', v: o.sz > 1 ? .34 : o.n === low ? .7 : .5}));
+  g.ns.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'R', v: .42, q: yours}));
   for (let t = 0; t < c.b; t++) ev.push({b: st0 + t, h: 'M', a: t % 4 === 0, t: t % 4});
   ev.sort((x, y) => x.b - y.b);
 }
@@ -734,7 +791,7 @@ function tick() {
   for (const e of ev) if (!e.s && e.b < lim) {
     e.s = 1;
     const t = Math.max(ac.currentTime, at(e.b));
-    if (e.h === 'M') { if (S.snd.M || e.pre) click(t, e.a); } else if (voiced(e.h) && !e.q) tone(e.n, t, Math.min(e.d * spb() * .98, 3.6), e.v);
+    if (e.h === 'M') { if (S.snd.M || e.pre) click(t, e.a); } else if (voiced(e.h) && !e.q) tone(e.n, t, Math.min(e.p * spb() * .98, 3.6), e.v);
   }
   while (segs[segs.length - 1].st < beatNow() + 12) addSeg();
 }
@@ -752,7 +809,7 @@ function frame() {
     const g = segs[j], si = subAt(g.c, b - g.st);
     if (g !== cur || si !== curSub) { const fresh = g !== cur; cur = g; curSub = si; view(g, si, segs[j + 1], !fresh); if (j > 2) segs.splice(0, j - 1); }
   }
-  if (figd && cur) figd.dot.setAttribute('cx', b >= 0 ? figd.X(Math.min(cur.b, b - cur.st)) : -20);
+  if (figd && cur) figd.at(b >= 0 ? figd.X(Math.min(cur.b, b - cur.st)) : -20);
   const now = ac.currentTime;
   if (b >= 0) { clock += now - lastT; const t = mmss(clock); if (t !== shown) $('run').textContent = shown = t; stepTime(now - lastT); }
   lastT = now;
@@ -775,11 +832,14 @@ function view(g, si, nx, sameCell) {
   paint(g, si); strip(g);
   if (sameCell) return;
   const melodic = S.mode === 'theme' || S.mode === 'vars';
-  $('fig').style.display = melodic ? 'block' : 'none';
-  fig(melodic ? g.ns : null, c.b);
-  g.tg.forEach((t, i) => { if (t.hit && melodic) ring(i); });
+  const left = S.mode === 'left';
+  $('fig').style.display = melodic || left ? 'block' : 'none';
+  $('fig').classList.toggle('lh', left);
+  $('fig').setAttribute('aria-label', left ? 'Схема левой руки: по горизонтали счёт, по вертикали клавиши' : 'Рисунок фразы: по горизонтали время, по вертикали высота');
+  if (left) figL(c); else fig(melodic ? g.ns : null, c.b);
+  g.tg.forEach((t, i) => { if (t.hit && (melodic || left)) ring(i); });
   let name, desc;
-  if (S.mode === 'left') { name = 'Левая рука'; desc = P.lh; }
+  if (S.mode === 'left') { name = 'Левая рука'; desc = c.l || P.lh; }
   else if (S.mode === 'free') { name = 'Свободно'; desc = TIPS[(tip0 + g.pass) % TIPS.length]; }
   else if (g.yours) { name = 'Твой круг'; desc = S.mode === 'theme' ? 'Правая рука приложения молчит. Сыграй тему сам.' : 'Правая рука приложения молчит. Ответь своей вариацией.'; }
   else if (S.mode === 'theme') { name = blk.n || P.n; desc = c.w || (g.ns.length ? '' : 'Здесь мелодия молчит.'); }
@@ -832,37 +892,68 @@ function hearReset() { hear = {pass: -1, hit: 0, tot: 0, text: ''}; for (const n
 function hearText() {
   let t = '';
   if (mic.on) {
-    if (!checking()) t = 'Свободно: без проверки';
+    if (mic.warn) t = mic.warn;
+    else if (!checking()) t = 'Свободно: без проверки';
     else if (!playing) t = wt && wt.groups.length ? (wt.groups[wt.i] && wt.groups[wt.i].ns.length > 1 ? 'Жду клавиши в белой рамке' : 'Жду клавишу в белой рамке') : 'Здесь мелодия молчит';
     else t = (hear.tot ? `Верно ${hear.hit} из ${hear.tot}` : 'Слушаю') + (hear.text ? ' · ' + hear.text : '');
   } else if (mic.err) t = mic.err;
-  $('hear').textContent = t.replace(/ из /g, '\u00a0из\u00a0'); $('hear').classList.toggle('long', !mic.on && !!mic.err);
+  $('hear').textContent = t.replace(/ из /g, '\u00a0из\u00a0'); $('hear').classList.toggle('long', mic.on ? !!mic.warn : !!mic.err);
   $('skip').hidden = !(mic.on && !playing && wt && wt.groups.length);
 }
 async function micOn() {
+  if (mic.starting) return;
   audio();
-  mic.err = '';
+  mic.err = ''; mic.warn = ''; mic.starting = true;
   try {
     if (!navigator.mediaDevices || !window.Listen) throw new Error('none');
-    mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    // чистый звук без обработки речи; где браузер так не умеет, берём микрофон как есть
+    try { mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
+    catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; mic.stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
   } catch (e) {
+    mic.starting = false;
     mic.err = 'Микрофон недоступен. Открой страницу в браузере и разреши доступ. Если уже разрешил, нажми «Микрофон» ещё раз.';
-    hearText(); return;
+    hearText(); rest(); return;
   }
-  mic.src = ac.createMediaStreamSource(mic.stream); mic.an = ac.createAnalyser(); mic.an.fftSize = 8192; mic.src.connect(mic.an);
-  // немой выход: без него часть браузеров не обсчитывает ветку, которая никуда не ведёт
-  mic.mute = ac.createGain(); mic.mute.gain.value = 0; mic.an.connect(mic.mute); mic.mute.connect(ac.destination);
+  // окно с вопросом о доступе ставит движок на паузу: будим его ещё раз, уже с микрофоном
+  wake();
+  micWire();
   mic.det = new Listen.Detector(ac.sampleRate, 8192, LO + MIDI0, HI + MIDI0); mic.buf = new Float32Array(8192);
+  mic.dead = 0; mic.rewired = false; mic.starting = false;
   mic.on = true; mic.timer = setInterval(listenTick, 40);
   $('mic').setAttribute('aria-pressed', true); $('lvl').hidden = false;
   refresh(1);
 }
+// микрофон → анализатор → немой выход: без выхода часть браузеров не обсчитывает ветку, которая никуда не ведёт
+function micWire() {
+  micUnwire();
+  mic.src = ac.createMediaStreamSource(mic.stream); mic.an = ac.createAnalyser(); mic.an.fftSize = 8192; mic.src.connect(mic.an);
+  mic.mute = ac.createGain(); mic.mute.gain.value = 0; mic.an.connect(mic.mute); mic.mute.connect(ac.destination);
+}
+function micUnwire() {
+  if (mic.src) mic.src.disconnect();
+  if (mic.mute) { mic.an.disconnect(); mic.mute.disconnect(); mic.mute = null; }
+}
+// Сторож: идёт ли до страницы звук. У живого микрофона чистых нулей не бывает даже в тихой комнате.
+function micWatch(rms) {
+  const tr = mic.stream.getAudioTracks()[0], run = ac.state === 'running', ok = run && rms > 1e-7 && tr && !tr.muted && tr.readyState === 'live';
+  if (ok) { if (mic.dead) { mic.dead = 0; if (mic.warn) { mic.warn = ''; hearText(); } } return; }
+  mic.dead++;
+  if (mic.dead % 25 === 0) wake();                                          // раз в секунду
+  if (mic.dead === 50 && run && !mic.rewired) { mic.rewired = true; micWire(); }   // две секунды нулей: собираем цепочку заново
+  if (mic.dead === 100) {
+    // у каждой причины свои слова: по ним видно, что именно сломалось
+    mic.warn = !run ? 'Микрофон на паузе. Коснись экрана.'
+      : !tr || tr.readyState !== 'live' ? 'Микрофон отключился. Выключи его и включи снова.'
+      : tr.muted ? 'Система заглушила микрофон. Закрой другие приложения со звуком, потом выключи и включи микрофон.'
+      : 'Микрофон молчит. Выключи его и включи снова. Если не поможет, открой страницу в Safari.';
+    hearText();
+  }
+}
 function micOff() {
   clearInterval(mic.timer);
   if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
-  if (mic.src) mic.src.disconnect();
-  if (mic.mute) { mic.an.disconnect(); mic.mute.disconnect(); mic.mute = null; }
-  mic.on = false; mic.stream = mic.src = mic.an = mic.det = null; wt = null;
+  micUnwire();
+  mic.on = false; mic.warn = ''; mic.stream = mic.src = mic.an = mic.det = null; wt = null;
   $('mic').setAttribute('aria-pressed', false); $('lvl').hidden = true;
   refresh(1); rest();
 }
@@ -881,6 +972,7 @@ function heardGroup(ns, since, w) {
 function listenTick() {
   const d = mic.det;
   mic.an.getFloatTimeDomainData(mic.buf); d.push(mic.buf);
+  micWatch(d.rms);
   const lv = Math.round(Math.max(0, Math.min(100, (20 * Math.log10(d.rms + 1e-6) + 60) * 2)) / 4) * 4;
   if (lv !== mic.lv) $('lvl').firstChild.style.width = (mic.lv = lv) + '%';
   if (playing) {
@@ -910,15 +1002,15 @@ function listenTick() {
 function tally(g, i, ok) {
   if (g.pass !== hear.pass) { if (hear.pass >= 0 && hear.tot) hear.text = `до этого ${hear.hit} из ${hear.tot}` + (hear.tot >= 4 && hear.hit / hear.tot >= .9 ? ' ✓' : ''); hear.pass = g.pass; hear.hit = 0; hear.tot = 0; }
   hear.tot++;
-  if (ok) { hear.hit++; g.tg[i].ns.forEach(flash); if (g === cur && S.mode !== 'left') ring(i); }
+  if (ok) { hear.hit++; g.tg[i].ns.forEach(flash); if (g === cur) ring(i); }
   hearText();
 }
 // режим «жду тебя»
 function waitMark() {
   if (!wt || !figd) return;
-  for (let i = 0; i < wt.i; i++) if (S.mode !== 'left') ring(i);
+  for (let i = 0; i < wt.i; i++) ring(i);
   const t = wt.groups[wt.i];
-  if (t) figd.dot.setAttribute('cx', figd.X(t.t));
+  if (figd.expect) figd.expect(wt.i); else if (t) figd.at(figd.X(t.t));
 }
 function got(n) {
   const t = wt.groups[wt.i];
@@ -1062,6 +1154,34 @@ new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentEleme
 
 build(); buildPicks();
 if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
+// Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
+const BUILD = '2026-12-22 14:33';
+let newer = '';
+function verShow() {
+  const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
+  $('ver').textContent = newer ? 'Обновить: есть новая версия' : m ? `версия ${m[2]}.${m[1]} ${m[3]}` : '';
+  $('ver').classList.toggle('new', !!newer); $('ver').disabled = !newer;
+}
+function update(force) {
+  let tried = ''; try { tried = sessionStorage.getItem('sc-upd'); } catch (e) {}
+  if (tried === newer && !force) return;                 // уже пробовали: сервер пока отдаёт прежнюю страницу
+  try { sessionStorage.setItem('sc-upd', newer); } catch (e) {}
+  save(); location.replace(location.pathname + '?v=' + encodeURIComponent(newer.replace(/\D/g, '')));
+}
+async function checkUpdate() {
+  if (BUILD === '0' || !/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
+    const v = r.ok ? (await r.json()).build : '';
+    newer = v && v > BUILD ? v : ''; verShow();
+    if (newer && !playing && !mic.on && !mic.starting && !$('course').open) update();
+  } catch (e) {}
+}
+$('ver').onclick = () => { if (newer) update(true); };
+verShow();
+if (/^\?v=\d+$/.test(location.search)) try { history.replaceState(null, '', location.pathname); } catch (e) {}
+setTimeout(checkUpdate, 800);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 // Установленное приложение работает без сети. Где сервис-воркеры запрещены (артефакт Claude, файл с диска), это молча не срабатывает.
 try {
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

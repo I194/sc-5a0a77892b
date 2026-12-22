@@ -1,30 +1,35 @@
 // Работа без сети для установленного приложения: страница и её файлы хранятся на устройстве.
-// Свои файлы берутся из сети, пока она есть (правки доходят сразу), без сети — из сохранённого.
+// Свои файлы всегда берутся из сети мимо кеша браузера (правки доходят сразу), без сети — из сохранённого.
 // Шрифты берутся из сохранённого, если они там уже есть.
-const CACHE = 'seven-chords-1';
+const CACHE = 'seven-chords-2';
 const FILES = ['./', 'listen.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'no-store'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-const keep = (request, reply) => { if (reply.ok || reply.type === 'opaque') caches.open(CACHE).then(c => c.put(request, reply.clone())); return reply; };
+// Свой файл хранится под адресом без «?v=…»: метка версии нужна только чтобы сервер отдал свежее.
+const plain = url => { const u = new URL(url); u.search = ''; return u.href; };
 
 async function fresh(request) {
-  const saved = async () => (await caches.match(request, {ignoreSearch: true})) || (request.mode === 'navigate' ? caches.match('./') : undefined);
   try {
-    // сеть есть, но не отвечает: через три секунды показываем сохранённое
-    const reply = await Promise.race([fetch(request), new Promise((_, no) => setTimeout(no, 3000))]);
-    return keep(request, reply);
+    // сеть есть, но не отвечает: через четыре секунды показываем сохранённое
+    const reply = await Promise.race([fetch(request.url, {cache: 'no-store'}), new Promise((_, no) => setTimeout(no, 4000))]);
+    if (reply.ok && !reply.redirected) { const copy = reply.clone(); caches.open(CACHE).then(c => c.put(plain(request.url), copy)); }
+    return reply;
   } catch (e) {
-    return (await saved()) || Response.error();
+    return (await caches.match(plain(request.url))) || (request.mode === 'navigate' && (await caches.match('./'))) || Response.error();
   }
 }
 async function stored(request) {
-  return (await caches.match(request)) || keep(request, await fetch(request));
+  const hit = await caches.match(request);
+  if (hit) return hit;
+  const reply = await fetch(request);
+  if (reply.ok || reply.type === 'opaque') { const copy = reply.clone(); caches.open(CACHE).then(c => c.put(request, copy)); }
+  return reply;
 }
 
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
@@ -43,6 +48,7 @@ self.addEventListener('fetch', e => {
   const request = e.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin === location.origin) e.respondWith(fresh(request));
+  // version.json страница спрашивает сама и всегда мимо всех кешей: его не трогаем
+  if (url.origin === location.origin) { if (!/\/version\.json$/.test(url.pathname)) e.respondWith(fresh(request)); }
   else if (FONT.test(request.url)) e.respondWith(stored(request));
 });
