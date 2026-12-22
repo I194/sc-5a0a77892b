@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js?v=202612221459"></script>
+<script src="listen.js?v=202612221517"></script>
 <script>
 'use strict';
 {
@@ -606,7 +606,7 @@ function mk(n, x, wd, c) {
   const b = document.createElement('button');
   b.className = c; b.style.left = x + '%'; b.style.width = wd + '%'; b.dataset.c = c;
   b.setAttribute('aria-label', NAME[n % 12] + (2 + Math.floor(n / 12)));
-  const tap = e => { e.preventDefault(); audio(); tone(n, ac.currentTime, 2.5, .5); press(n, .25); tapped(n); if (!playing) rest(); };
+  const tap = e => { e.preventDefault(); audio(); tone(n, ac.currentTime, 2.5, .5); press(n, .25); tapped(n); };
   b.addEventListener('pointerdown', tap);
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tap(e); });
   $('kb').append(b); keys[n] = b;
@@ -696,47 +696,16 @@ const ring = i => { const e = figd && figd.dots[i]; if (e) { e.setAttribute('str
 // ---------- звук: каждая нота рассчитана как струна с затухающими обертонами
 let ac, out;
 const buf = {};
-// Звуковой движок. Вызывается только из касания (кнопка, клавиша): на iPad это единственный миг, когда системе можно сказать «играй».
-// Движок, который стоит, на iPad не всегда удаётся разбудить (resume ничего не делает), поэтому стоящий не будим, а заменяем новым.
-let acBorn = 0, acBad = false;
+// Звуковой движок: один на всю страницу, создаётся при первом касании и дальше просто работает.
 function audio() {
-  clearTimeout(restT);
-  if (ac && !playing && (acBad || ac.state === 'closed' || (ac.state !== 'running' && performance.now() - acBorn > 1000))) drop();
   if (!ac) {
-    acBorn = performance.now(); acBad = false;
     ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .8;
     const comp = ac.createDynamicsCompressor(), rv = ac.createConvolver(), rg = ac.createGain(); rg.gain.value = .22;
     const L = Math.floor(ac.sampleRate * 1.6), ir = ac.createBuffer(2, L, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < L; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3) * .25; }
     rv.buffer = ir; out.connect(comp); out.connect(rv); rv.connect(rg); rg.connect(comp); comp.connect(ac.destination);
-    // Safari на iPad сам ставит движок на паузу (запрос микрофона, звонок, смена наушников): пока он нужен, будим обратно
-    ac.onstatechange = () => { if (playing || mic.on || mic.starting) wake(); };
   }
-  wake();
-}
-function drop() {
-  try { ac.onstatechange = null; const p = ac.close(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-  ac = null; live.clear();
-}
-function wake() { try { if (ac && ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
-// разбудить движок может только касание: ловим любое, пока он нужен
-// Если с включённым микрофоном движок так и не пошёл (на iPad так бывает: система его «прерывает» и resume не помогает),
-// касание собирает новый движок прямо в своём обработчике — такому система играть разрешает.
-['pointerdown', 'touchend', 'click'].forEach(k => document.addEventListener(k, () => {
-  if (!(playing || mic.on || mic.starting)) return;
-  if (mic.on && !playing && ac.state !== 'running' && mic.dead >= 100 && Date.now() - (mic.renewed || 0) > 1500) { mic.renewed = Date.now(); mic.fresh = (mic.fresh || 0) + 1; renew(); micHook(); }
-  else wake();
-}, true));
-// Новый звуковой движок вместо прежнего. Только когда ничего не играет: отсчёт времени у него свой.
-function renew() { if (ac) drop(); audio(); }
-// Системе надо сказать заранее, что страница и играет, и слушает: иначе при включении микрофона она прерывает звук страницы.
-function session(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) {} }
-// Звуковой движок живёт, только пока есть что играть или кого слушать: иначе он зря держит звуковой тракт включённым.
-// После простоя он закрывается совсем, а следующее касание создаёт новый.
-let restT = 0;
-function rest(now) {
-  clearTimeout(restT);
-  restT = setTimeout(() => { if (ac && !playing && !mic.on && !mic.starting) drop(); }, now ? 0 : 20000);
+  if (ac.state !== 'running') ac.resume();
 }
 function str(n) {
   if (buf[n]) return buf[n];
@@ -755,8 +724,7 @@ function str(n) {
 }
 const live = new Set();
 function tone(n, t, d, v) {
-  const s = ac.createBufferSource(), g = ac.createGain();
-  try { s.buffer = str(n); } catch (e) { delete buf[n]; s.buffer = str(n); }
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = str(n);
   g.gain.setValueAtTime(v * .55, t); g.gain.setValueAtTime(v * .55, t + d); g.gain.setTargetAtTime(0, t + d, .3);
   s.connect(g); g.connect(out); s.start(t); s.stop(t + d + 2); live.add(s); s.onended = () => live.delete(s);
 }
@@ -788,14 +756,13 @@ function addSeg() {
   ev.sort((x, y) => x.b - y.b);
 }
 function start() {
-  audio(); stopAll(); wt = null; stall = 0; tickT = -1;
-  if (!mic.on && mic.err) { mic.err = ''; hearText(); }
+  audio(); stopAll(); wt = null;
   let i = 0; for (let n = LO; n <= HI; n++) setTimeout(() => str(n), i++ * 8);
   playing = true; segs = []; ev = []; cur = null; curSub = -1; idx = 0; passVar = {}; tip0 = Math.floor(Math.random() * TIPS.length);
   hearReset(); b0 = -4; base = ac.currentTime + .15; lastT = ac.currentTime;
   for (let t = -4; t < 0; t++) ev.push({b: t, h: 'M', a: t === -4, t: t + 4, pre: 1});
   while (segs.length < 3) addSeg();
-  view(segs[0], 0, segs[1]); timer = setInterval(tick, 50); frame(); $('play').textContent = 'Стоп';
+  view(segs[0], 0, segs[1]); timer = setInterval(tick, 25); frame(); $('play').textContent = 'Стоп';
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l, () => {}); } catch (e) {}
 }
 function stopAll() {
@@ -805,15 +772,10 @@ function stopAll() {
   $('play').textContent = 'Играть';
   if (lock && lock.release) lock.release().catch(() => {});
   lock = null;
-  rest();
 }
 // приложение молчит за ту руку, которую сейчас проверяет микрофон
 const voiced = h => h === 'L' ? S.snd.L && !(mic.on && S.mode === 'left') : S.snd.R && !(mic.on && S.mode !== 'left');
-let tickT = -1, stall = 0;
 function tick() {
-  // сторож: часы движка стоят две секунды — звук не запустился. Останавливаемся; следующее нажатие соберёт новый движок
-  if (ac.currentTime === tickT) { if (++stall >= 40) { stall = 0; acBad = true; halt(); refresh(1); mic[mic.on ? 'warn' : 'err'] = 'Звук не запустился. Нажми «Играть» ещё раз.'; hearText(); return; } }
-  else { stall = 0; tickT = ac.currentTime; }
   const lim = beatNow() + .2 / spb();
   for (const e of ev) if (!e.s && e.b < lim) {
     e.s = 1;
@@ -919,77 +881,42 @@ function hearReset() { hear = {pass: -1, hit: 0, tot: 0, text: ''}; for (const n
 function hearText() {
   let t = '';
   if (mic.on) {
-    if (mic.warn) t = mic.warn;
-    else if (!checking()) t = 'Свободно: без проверки';
+    if (!checking()) t = 'Свободно: без проверки';
     else if (!playing) t = wt && wt.groups.length ? (wt.groups[wt.i] && wt.groups[wt.i].ns.length > 1 ? 'Жду клавиши в белой рамке' : 'Жду клавишу в белой рамке') : 'Здесь мелодия молчит';
     else t = (hear.tot ? `Верно ${hear.hit} из ${hear.tot}` : 'Слушаю') + (hear.text ? ' · ' + hear.text : '');
   } else if (mic.err) t = mic.err;
-  $('hear').textContent = t.replace(/ из /g, '\u00a0из\u00a0'); $('hear').classList.toggle('long', mic.on ? !!mic.warn : !!mic.err);
+  $('hear').textContent = t.replace(/ из /g, '\u00a0из\u00a0'); $('hear').classList.toggle('long', !mic.on && !!mic.err);
   $('skip').hidden = !(mic.on && !playing && wt && wt.groups.length);
 }
 async function micOn() {
-  if (mic.starting) return;
-  session('play-and-record');
   audio();
-  mic.err = ''; mic.warn = ''; mic.starting = true;
+  mic.err = '';
   try {
     if (!navigator.mediaDevices || !window.Listen) throw new Error('none');
     // чистый звук без обработки речи; где браузер так не умеет, берём микрофон как есть
     try { mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
     catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; mic.stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
   } catch (e) {
-    mic.starting = false; session('auto');
     mic.err = 'Микрофон недоступен. Открой страницу в браузере и разреши доступ. Если уже разрешил, нажми «Микрофон» ещё раз.';
-    hearText(); rest(); return;
+    hearText(); return;
   }
-  // Окно с вопросом о доступе ставит движок на паузу: будим его ещё раз, уже с микрофоном.
-  // Не пошёл за полсекунды — собираем новый: страница, которая слушает микрофон, вправе запустить звук сама.
-  wake();
-  for (let i = 0; i < 10 && ac.state !== 'running'; i++) await new Promise(r => setTimeout(r, 50));
-  if (ac.state !== 'running' && !playing) { mic.fresh = (mic.fresh || 0) + 1; renew(); }
-  micHook();
-  mic.dead = 0; mic.rewired = false; mic.starting = false;
+  if (ac.state !== 'running') ac.resume();
+  mic.src = ac.createMediaStreamSource(mic.stream); mic.an = ac.createAnalyser(); mic.an.fftSize = 8192; mic.src.connect(mic.an);
+  // немой выход: без него часть браузеров не обсчитывает ветку, которая никуда не ведёт
+  mic.mute = ac.createGain(); mic.mute.gain.value = 0; mic.an.connect(mic.mute); mic.mute.connect(ac.destination);
+  mic.det = new Listen.Detector(ac.sampleRate, 8192, LO + MIDI0, HI + MIDI0); mic.buf = new Float32Array(8192);
   mic.on = true; mic.timer = setInterval(listenTick, 40);
   $('mic').setAttribute('aria-pressed', true); $('lvl').hidden = false;
   refresh(1);
 }
-// микрофон → анализатор → немой выход: без выхода часть браузеров не обсчитывает ветку, которая никуда не ведёт
-function micWire() {
-  micUnwire();
-  mic.src = ac.createMediaStreamSource(mic.stream); mic.an = ac.createAnalyser(); mic.an.fftSize = 8192; mic.src.connect(mic.an);
-  mic.mute = ac.createGain(); mic.mute.gain.value = 0; mic.an.connect(mic.mute); mic.mute.connect(ac.destination);
-}
-function micUnwire() {
-  try { if (mic.src) mic.src.disconnect(); if (mic.mute) { mic.an.disconnect(); mic.mute.disconnect(); } } catch (e) {}
-  mic.mute = null;
-}
-// цепочка и слух под нынешний движок: у нового движка может быть другая частота записи
-function micHook() { micWire(); mic.det = new Listen.Detector(ac.sampleRate, 8192, LO + MIDI0, HI + MIDI0); mic.buf = new Float32Array(8192); }
-// Сторож: идёт ли до страницы звук. У живого микрофона чистых нулей не бывает даже в тихой комнате.
-function micWatch(rms) {
-  const tr = mic.stream.getAudioTracks()[0], run = ac.state === 'running', ok = run && rms > 1e-7 && tr && !tr.muted && tr.readyState === 'live';
-  if (ok) { if (mic.dead) { mic.dead = 0; if (mic.warn) { mic.warn = ''; hearText(); } } return; }
-  mic.dead++;
-  if (mic.dead % 25 === 0) wake();                                          // раз в секунду
-  if (mic.dead === 50 && run && !mic.rewired) { mic.rewired = true; micWire(); }   // две секунды нулей: собираем цепочку заново
-  if (mic.dead === 100) {
-    // у каждой причины свои слова: по ним видно, что именно сломалось
-    // в скобках — что именно отвечает система: это нужно, чтобы чинить вслепую
-    mic.warn = !run ? `Микрофон на паузе (${ac.state}${mic.fresh ? ', ' + mic.fresh : ''}). Коснись экрана.`
-      : !tr || tr.readyState !== 'live' ? 'Микрофон отключился. Выключи его и включи снова.'
-      : tr.muted ? 'Система заглушила микрофон. Закрой другие приложения со звуком, потом выключи и включи микрофон.'
-      : 'Микрофон молчит. Выключи его и включи снова. Если не поможет, открой страницу в Safari.';
-    hearText();
-  }
-}
 function micOff() {
   clearInterval(mic.timer);
   if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
-  micUnwire();
-  mic.on = false; mic.warn = ''; mic.stream = mic.src = mic.an = mic.det = null; wt = null;
-  session('auto');
+  if (mic.src) mic.src.disconnect();
+  if (mic.mute) { mic.an.disconnect(); mic.mute.disconnect(); mic.mute = null; }
+  mic.on = false; mic.stream = mic.src = mic.an = mic.det = null; wt = null;
   $('mic').setAttribute('aria-pressed', false); $('lvl').hidden = true;
-  refresh(1); rest();
+  refresh(1);
 }
 // услышана ли группа нот с кадра since; в аккорде из трёх и больше одну ноту прощаем.
 // Обертоны ноты, взятой ниже, за ноту не считаются, если только нижняя не входит в ту же группу.
@@ -1006,7 +933,6 @@ function heardGroup(ns, since, w) {
 function listenTick() {
   const d = mic.det;
   mic.an.getFloatTimeDomainData(mic.buf); d.push(mic.buf);
-  micWatch(d.rms);
   const lv = Math.round(Math.max(0, Math.min(100, (20 * Math.log10(d.rms + 1e-6) + 60) * 2)) / 4) * 4;
   if (lv !== mic.lv) $('lvl').firstChild.style.width = (mic.lv = lv) + '%';
   if (playing) {
@@ -1178,18 +1104,13 @@ $('play').onclick = () => { if (playing) { halt(); refresh(1); } else start(), h
 $('mic').onclick = () => { if (mic.on) micOff(); else micOn(); };
 $('skip').onclick = waitNext;
 // страницу убрали с экрана: останавливаем круг, отпускаем микрофон и звуковой движок
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  if (playing) { halt(); refresh(1); }
-  if (mic.on) micOff();
-  if (ac) rest(true);
-});
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { halt(); refresh(1); } });
 new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentElement);
 
 build(); buildPicks();
 if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-22 14:59';
+const BUILD = '2026-12-22 15:17';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
@@ -1208,7 +1129,7 @@ async function checkUpdate() {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
     const v = r.ok ? (await r.json()).build : '';
     newer = v && v > BUILD ? v : ''; verShow();
-    if (newer && !playing && !mic.on && !mic.starting && !$('course').open) update();
+    if (newer && !playing && !mic.on && !$('course').open) update();
   } catch (e) {}
 }
 $('ver').onclick = () => { if (newer) update(true); };
