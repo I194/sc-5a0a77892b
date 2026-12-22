@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js?v=202612221543"></script>
+<script src="listen.js?v=202612221551"></script>
 <script>
 'use strict';
 {
@@ -866,9 +866,10 @@ function idle() {
   }
   if (wt) { wt.k = k; wt.pass = pass; }
   const g = {k, it, c: it.c, b: it.c.b, pass, vr, yours: false, ns, tg: []};
-  if (wt) { wt.g = g; wt.groups = targets(it.c, g.ns); if (wt.i >= wt.groups.length) wt.i = 0; }
+  const nx = pin !== null ? null : {c: seq[(k + 1) % seq.length].c, pass, yours: false, vr};
+  if (wt) { wt.g = g; wt.nx = nx; wt.groups = targets(it.c, g.ns); if (wt.i >= wt.groups.length) wt.i = 0; }
   cur = null; curSub = -1;
-  view(g, 0, pin !== null ? null : {c: seq[(k + 1) % seq.length].c, pass, yours: false, vr});
+  view(g, waitSub(), nx);
   beat(-1);
   if (wt) waitMark();
 }
@@ -968,6 +969,8 @@ function tally(g, i, ok) {
   hearText();
 }
 // режим «жду тебя»
+// под каким аккордом такта стоит ожидаемая нота: клавиши и название аккорда показываем для него
+function waitSub() { const t = wt && wt.g && wt.groups[wt.i]; return t ? subAt(wt.g.c, t.t) : 0; }
 function waitMark() {
   if (!wt || !figd) return;
   for (let i = 0; i < wt.i; i++) ring(i);
@@ -979,7 +982,7 @@ function got(n) {
   if (!t || wt.closing || !t.ns.includes(n) || wt.got.has(n)) return;
   wt.got.add(n); flash(n);
   if (wt.got.size >= (t.ns.length < 3 ? t.ns.length : t.ns.length - 1)) { wt.closing = true; wt.since = mic.det ? mic.det.frame : 0; setTimeout(waitNext, 120); }
-  else paint(wt.g, 0);
+  else paint(wt.g, waitSub());
 }
 function waitNext() {
   if (!wt) return;
@@ -990,7 +993,7 @@ function waitNext() {
     wt.i = 0;
     if (pin === null) { wt.k = (wt.k + 1) % seq.length; if (wt.k === 0) wt.pass++; } else wt.pass++;
     idle();
-  } else { paint(wt.g, 0); waitMark(); }
+  } else { view(wt.g, waitSub(), wt.nx, true); waitMark(); }
   hearText();
 }
 function tapped(n) { if (wt && !playing) got(n); }
@@ -1112,7 +1115,7 @@ new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentEleme
 build(); buildPicks();
 if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-22 15:43';
+const BUILD = '2026-12-22 15:51';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
