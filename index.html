@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Семь аккордов</title>
-<meta name="claude:search" content="Курс импровизации на пианино для планшета. Три пьесы в одной тональности: левая рука, темы, вариации и переходы между пьесами, с планом на 28 занятий. Клавиатура показывает нужные клавиши, а микрофон проверяет, те ли клавиши взяты, и может ждать игрока. Piano improvisation trainer with a practice plan and microphone note checking.">
+<meta name="claude:search" content="Курс импровизации на пианино для планшета. Три пьесы в одной тональности: левая рука, темы, вариации и переходы между пьесами, шесть целей на каждую пьесу в любом порядке. Клавиатура показывает нужные клавиши, а микрофон проверяет, те ли клавиши взяты, и может ждать игрока. Piano improvisation trainer with a practice plan and microphone note checking.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -36,23 +36,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* шапка: пьесы и курс */
+/* шапка: пьесы и справка */
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:6px 20px;background:var(--deep);transition:background .5s}
 #routes button{font-weight:600}
 #courseBtn{font-weight:600;border:2px solid rgba(255,255,255,.5)}
 
-/* занятие на сегодня */
-#today{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:6px 20px;background:rgba(0,0,0,.16)}
-#steps button{position:relative;overflow:hidden;font-size:15px;font-weight:600;padding:6px 12px;background:rgba(255,255,255,.1);text-align:left;line-height:1.2}
-#steps button::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:rgba(255,255,255,.18)}
-#steps button[aria-pressed=true]{background:#fff}
-#steps button[aria-pressed=true]::before{background:rgba(20,35,43,.12)}
-#steps button span{position:relative}
-#steps small{position:relative;display:block;font-size:13px;font-weight:500;opacity:.85}
-#steps button.done small::after{content:" ✓"}
-#stepText{margin:0;font:400 16px/1.35 var(--text);max-width:68ch}
-#stepDone{background:#fff;color:var(--keyink);font-weight:700}
-@media(max-width:760px){#today{grid-template-columns:minmax(0,1fr)}}
+/* цели: ярлыки настроек для выбранной пьесы, брать в любом порядке */
+#today{padding:6px 20px;background:rgba(0,0,0,.16)}
+#goals{flex-wrap:nowrap}
+.goal{display:flex;border-radius:8px;background:rgba(255,255,255,.1)}
+.goal.on{background:#fff;color:var(--keyink)}
+.goal .gn{flex:1;font-size:15px;font-weight:600;padding:6px 4px 6px 12px;white-space:nowrap;text-align:left}
+.goal .gk{flex:none;width:44px;padding:0;display:grid;place-items:center}
+.goal .gk[aria-pressed=true]{background:none;color:inherit}
+.goal .gk i{width:22px;height:22px;border-radius:6px;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font:700 16px/1 var(--display);color:var(--keyink)}
+.goal.on .gk i{border-color:rgba(20,35,43,.4)}
+.goal .gk[aria-pressed=true] i{background:var(--ok);border-color:var(--ok)}
+.goal .gk[aria-pressed=true] i::before{content:"✓"}
+@media(max-width:900px){#goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* что играем и как подсказывать */
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:6px 20px 0}
@@ -71,6 +72,8 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 #pname{font-size:21px;font-weight:700;line-height:1.2;margin:6px 0 0}
 #pdesc{font:400 17px/1.4 var(--text);margin:4px 0 0;max-width:62ch}
 #vars{margin:6px 0 0 -4px}
+/* в «Вариациях» под рисунком ещё ряд кнопок: рисунок ниже, чтобы страница не росла */
+:root[data-mode=vars] #fig{height:clamp(84px,12vh,150px)}
 #vars button{font-size:15px;padding:6px 12px}
 #vars button[aria-pressed=false],#snd button[aria-pressed=false],#lh button[aria-pressed=false]{color:var(--soft)}
 #lhgrp{margin-top:10px}
@@ -140,25 +143,22 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 28px
 /* низкий экран (браузер с панелями): подпись ступеней в одну строку с кнопками, аккорд мельче */
 @media(max-height:790px) and (min-width:900px){#lhgrp{margin-top:2px;flex-wrap:nowrap}#lhgrp .lab{flex-basis:auto;margin:0 10px 0 0;white-space:nowrap}#now{font-size:64px}#nx{margin-top:4px}}
 @media(max-height:720px) and (min-width:900px){#now{font-size:52px}#lhgrp{margin-top:0}}
+@media(max-height:790px) and (min-width:900px){:root[data-mode=vars] #fig{height:52px}#vars{margin-top:2px}#vars button{min-height:40px;padding-block:4px}}
+@media(max-height:720px) and (min-width:900px){:root[data-mode=vars] #fig{height:44px}}
+@media(max-height:1100px) and (max-width:900px){:root[data-mode=vars] #fig{height:70px}#vars{margin-top:2px}}
 @media(max-width:900px){#kb button{font-size:12px}#kb em{font-size:17px}}
 
-/* курс */
+/* окно «Как устроено» */
 dialog{width:min(980px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:14px;padding:0;background:var(--deep);color:var(--ink);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(5,12,16,.6)}
 #courseIn{padding:0 24px 24px;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column}
-#weeks{order:-1;margin-bottom:16px}
-#weeks>div:first-child h3{margin-top:0}
+#goalHelp{margin:4px 0 12px}
+#goalHelp p b{font-family:var(--display);font-weight:700}
 #courseTop h2{font-size:24px;margin:0;font-weight:700}
 #courseIn p{font:400 16px/1.45 var(--text);margin:0 0 8px;max-width:76ch}
 #courseIn h3{font-size:17px;margin:18px 0 0;font-weight:700}
 #courseIn h3 span{font:400 16px var(--text);color:var(--soft);margin-left:8px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
-.days button{background:rgba(255,255,255,.1);text-align:left;padding:8px 10px;font-size:13px;line-height:1.25;min-height:76px;display:flex;flex-direction:column;gap:2px}
-.days button b{font-size:17px}
-.days button.done b::after{content:" ✓";color:var(--ok)}
-.days button[aria-pressed=true]{background:#fff;color:var(--keyink)}
-@media(max-width:760px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #courseTop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px 10px;flex:none}
 #courseClose{border:2px solid rgba(255,255,255,.5);font-weight:600}
 </style>
@@ -169,13 +169,11 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <header>
 <h1 class="vh">Семь аккордов</h1>
 <div class="pick" id="routes" role="group" aria-label="Пьеса"></div>
-<span id="hd"><button id="ver" type="button"></button><button id="courseBtn" aria-haspopup="dialog"></button></span>
+<span id="hd"><button id="ver" type="button"></button><button id="courseBtn" aria-haspopup="dialog">Как устроено</button></span>
 </header>
 
-<section id="today" aria-label="Текущее занятие">
-<div class="pick" id="steps" role="group" aria-label="Шаги занятия"></div>
-<p id="stepText"></p>
-<button id="stepDone">Получается, дальше</button>
+<section id="today" aria-label="Цели">
+<div class="pick" id="goals" role="group" aria-label="Цели для выбранной пьесы"></div>
 </section>
 
 <div class="bar">
@@ -219,19 +217,18 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 
 <dialog id="course" aria-labelledby="courseH">
-<div id="courseTop"><h2 id="courseH">Курс: 28 занятий</h2><button id="courseClose">Закрыть</button></div>
+<div id="courseTop"><h2 id="courseH">Как устроено</h2><button id="courseClose">Закрыть</button></div>
 <div id="courseIn">
-<p>Иди так быстро, как получается. Шаг закрыт, когда задание получается: жми «Получается, дальше». Минуты — потолок: дошёл до них — шаг закрывается сам. За день можно пройти несколько занятий.</p>
-<p>Цель — играть спокойно, с закрытыми глазами и в удовольствие: левая рука идёт сама, правая изредка добавляет ноту или фразу. Заучивать пьесы целиком не нужно. Из каждой берёшь круг левой руки и пару узнаваемых фраз, остальное играешь своё. Нотной записи здесь нет намеренно.</p>
+<p>Под каждой пьесой шесть целей. Бери любую, в любом порядке, на любой пьесе — по настроению. Нажал цель — переключатели встали. Галочка — для себя: отмечает, что уже получалось, и ничего не открывает. Всё это ради одного: играть спокойно, с закрытыми глазами и в удовольствие.</p>
+<div id="goalHelp"></div>
 <p>У левой руки три ступени. «Бас» — одна нижняя нота на аккорд; по ней слышно, куда ведёт музыка, например A → D → G → C. «Аккорды» — три клавиши разом. «Как в записи» — весь рисунок из оригинала. Тяга — в басу: когда слышишь её, аккорды уже не зубрёжка.</p>
 <p>Круг — цепочка аккордов, которая повторяется. Такт — одна её клетка: нажми на неё, и повторяться будет только она.</p>
-<p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; галочка после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
+<p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; знак ✓ после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
 <p>Все три пьесы перенесены в до мажор и ля минор. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Так почти всё лежит на белых клавишах, и из пьесы в пьесу можно переходить без остановки. Клавиша C4 с красной чертой — середина клавиатуры.</p>
-<div id="weeks"></div>
 </div>
 </dialog>
 
-<script src="listen.js?v=202612222234"></script>
+<script src="listen.js?v=202612222251"></script>
 <script>
 'use strict';
 {
@@ -373,132 +370,20 @@ const TIPS = [
   'Одну фразу сыграй дважды, второй раз тише.',
   'Играй выше обычного, у правого края клавиатуры.'];
 
-// ---------- курс: 4 этапа по 7 занятий. Шаг: потолок в минутах, имя, задание, что включить
-const st = (min, n, d, r, p, m, h, x) => ({min, n, d, set: r ? Object.assign({r, p, m, h}, x || {}) : null});
+// ---------- вариации и цели
 const ALL = ['skel', 'oct', 'one', 'end', 'gap'];
-const WEEKS = [
-  ['Левая рука', 'Три круга идут сами, а голова свободна.'],
-  ['Фразы', 'Из каждой пьесы пара узнаваемых фраз. Вокруг них играешь своё.'],
-  ['Вариации', 'Одна фраза и пять способов её изменить.'],
-  ['Мосты', 'Переходы между пьесами и десять минут без остановки.']];
-const DAYS = [
-  {t: 'Bygone Days: бас и аккорд', s: [
-    st(3, 'Послушать', 'Нажми «Играть» и послушай круг с темой. Руки на коленях.', 'by', 'theme', 'theme', 0),
-    st(10, 'Левая рука', '«Бас» → «Аккорды» → «Как в записи». Переключай, когда станет легко. В записи считай по точкам под аккордом: нижние ноты на раз и на три, между ними аккорд.', 'by', 'theme', 'left', 0),
-    st(5, 'Одна нота', 'Левая продолжает. Правой бери одну жёлтую клавишу на такт и слушай, как она ложится на аккорд.', 'by', 'theme', 'free', 0)]},
-  {t: 'Sixth Station: три ноты вверх', s: [
-    st(4, 'Повтор', 'Круг Bygone Days левой рукой.', 'by', 'theme', 'left', 0),
-    st(10, 'Левая рука', '«Бас» → «Аккорды» → «Как в записи». Переключай, когда станет легко. В записи: три ноты вверх, четвёртая повисает. Дальше ничего до следующего аккорда.', 'six', 'theme', 'left', 0),
-    st(5, 'Одна нота', 'В тишине после четвёртой ноты ставь правой одну жёлтую.', 'six', 'theme', 'free', 0)]},
-  {t: 'Raining: одна форма руки', s: [
-    st(4, 'Повтор', 'Круг Sixth Station левой рукой.', 'six', 'theme', 'left', 0),
-    st(10, 'Левая рука', '«Бас» → «Аккорды» → «Как в записи». Переключай, когда станет легко. В записи рука стоит одной формой: нижняя нота, три клавиши разом, средняя из них.', 'rain', 'theme', 'left', 0),
-    st(5, 'Одна нота', 'Правой одна жёлтая на аккорд. На Gm7 попробуй чёрную.', 'rain', 'theme', 'free', 0)]},
-  {t: 'Bygone Days: подъём', s: [
-    st(5, 'По названиям', 'Круг Bygone Days левой. Клавиши погашены, смотри только на название аккорда.', 'by', 'theme', 'left', 1),
-    st(10, 'Подъём', 'Вторая часть пьесы. Бас шагает вверх: D, E, F — и останавливается на E7.', 'by', 'rise', 'left', 0),
-    st(5, 'Свободно', 'На круге темы: жёлтые клавиши, длинные ноты.', 'by', 'theme', 'free', 0)]},
-  {t: 'Sixth Station: спуск', s: [
-    st(5, 'По названиям', 'Круг Sixth Station левой по названиям аккордов.', 'six', 'theme', 'left', 1),
-    st(10, 'Спуск', 'Бас идёт вниз: A, G, F, E. Это самый старый ход баса в такой музыке.', 'six', 'fall', 'left', 0),
-    st(5, 'Raining', 'Круг Raining левой по названиям аккордов.', 'rain', 'theme', 'left', 1)]},
-  {t: 'Три круга вслепую', s: [
-    st(5, 'Bygone Days', 'Левая рука вслепую. Сбился — включи «Аккорд» на один круг и верни «Вслепую».', 'by', 'theme', 'left', 2),
-    st(5, 'Sixth Station', 'Левая рука вслепую.', 'six', 'theme', 'left', 2),
-    st(5, 'Raining', 'Левая рука вслепую.', 'rain', 'theme', 'left', 2)]},
-  {t: 'Проверка: левая сама', s: [
-    st(6, 'Три круга', 'Нажми «Играть» на любой пьесе и говори вслух что угодно, пока левая играет. Не сбилась — этап пройден.', 'by', 'theme', 'left', 2)]},
-
-  {t: 'Bygone Days: первая фраза', s: [
-    st(4, 'Повтор', 'Круг левой вслепую.', 'by', 'theme', 'left', 2),
-    st(8, 'Фраза', 'Повторяется только такт Fmaj7. Спой его, потом сыграй правой. Нажми на G/F: там продолжение фразы.', 'by', 'theme', 'theme', 0, {pin: 0}),
-    st(8, 'Вокруг фразы', 'Весь круг, свободно. На Fmaj7 играй фразу, дальше своё: редкие длинные ноты на жёлтых.', 'by', 'theme', 'free', 0)]},
-  {t: 'Bygone Days: та же фраза ниже', s: [
-    st(4, 'Повтор', 'Круг с темой. На Fmaj7 и G/F играй фразу обеими руками, на остальных тактах слушай.', 'by', 'theme', 'theme', 0),
-    st(8, 'Ступенью ниже', 'Повторяется только такт Em7: та же фраза ступенью ниже. Играй правой вместе с приложением.', 'by', 'theme', 'theme', 0, {pin: 2}),
-    st(8, 'С закрытыми глазами', 'Свободно, вслепую. Закрой глаза. Фразу вставляй, когда она сама попросится.', 'by', 'theme', 'free', 2)]},
-  {t: 'Sixth Station: две тройки', s: [
-    st(4, 'Повтор', 'Круг левой вслепую.', 'six', 'theme', 'left', 2),
-    st(8, 'Две тройки', 'Повторяется только такт Am add9: два раза по три ноты. Играй правой вместе с приложением.', 'six', 'theme', 'theme', 0, {pin: 0}),
-    st(8, 'Вокруг фразы', 'Весь круг, свободно. На Am add9 играй первую тройку, после неё пауза. Дальше своё.', 'six', 'theme', 'free', 0)]},
-  {t: 'Sixth Station: колокольчики', s: [
-    st(4, 'Повтор', 'Две тройки на Am add9.', 'six', 'theme', 'theme', 0, {pin: 0}),
-    st(8, 'Колокольчики', 'Вторая мелодия на том же круге. Возьми из неё один такт: нажми на него, и он будет повторяться. Весь круг учить не нужно.', 'six', 'bells', 'theme', 0),
-    st(8, 'С закрытыми глазами', 'Свободно, вслепую. Закрой глаза. Тройку или колокольчики вставляй, когда попросятся.', 'six', 'theme', 'free', 2)]},
-  {t: 'Raining: мотив', s: [
-    st(4, 'Повтор', 'Круг левой вслепую.', 'rain', 'theme', 'left', 2),
-    st(8, 'Мотив', 'Повторяется только такт Am7. Мотив — первые четыре ноты: C, B, C и вниз. Остальное слушай. Нажми на Em7: там тот же мотив ниже.', 'rain', 'theme', 'theme', 0, {pin: 0}),
-    st(8, 'Вокруг мотива', 'Весь круг, свободно. На Am7 играй мотив, на остальных аккордах отвечай ему своим.', 'rain', 'theme', 'free', 0)]},
-  {t: 'Raining: мотив с чёрными', s: [
-    st(4, 'Повтор', 'Круг с темой. На Am7 и Em7 играй мотив, на остальных тактах слушай.', 'rain', 'theme', 'theme', 0),
-    st(8, 'С чёрными', 'Повторяется только такт Gm7: тот же мотив от чёрной B♭. Играй правой вместе с приложением.', 'rain', 'theme', 'theme', 0, {pin: 2}),
-    st(8, 'С закрытыми глазами', 'Свободно, вслепую. Закрой глаза. Мотив вставляй, когда попросится.', 'rain', 'theme', 'free', 2)]},
-  {t: 'Три круга с закрытыми глазами', s: [
-    st(6, 'Bygone Days', 'Свободно, вслепую. Закрой глаза. Играй тихо и редко. Фразу вставляй, когда захочется.', 'by', 'theme', 'free', 2),
-    st(6, 'Sixth Station', 'Свободно, вслепую. Закрой глаза. Играй тихо и редко. Тройку вставляй, когда захочется.', 'six', 'theme', 'free', 2),
-    st(6, 'Raining', 'Свободно, вслепую. Закрой глаза. Играй тихо и редко. Мотив вставляй, когда захочется.', 'rain', 'theme', 'free', 2)]},
-
-  {t: 'Скелет и другая октава', s: [
-    st(4, 'Повтор', 'Круг Bygone Days с темой, клавиши погашены. Играй фразы, которые помнишь, остальное слушай.', 'by', 'theme', 'theme', 1),
-    st(10, 'Скелет', 'От темы остаются только длинные ноты. Играй вместе с приложением, потом включи «По очереди».', 'by', 'theme', 'vars', 0, {v: ['skel']}),
-    st(8, 'Две вариации', 'Добавлена «Другая октава». Приложение выбирает само, ты повторяешь.', 'by', 'theme', 'vars', 0, {v: ['skel', 'oct']})]},
-  {t: 'Ритм на одной ноте', s: [
-    st(4, 'Повтор', 'Круг Sixth Station с темой, клавиши погашены. Играй фразы, которые помнишь, остальное слушай.', 'six', 'theme', 'theme', 1),
-    st(10, 'Одна нота', 'Ритм темы остаётся, высота не меняется. Послушай, сколько в теме держится на одном ритме.', 'six', 'theme', 'vars', 0, {v: ['one']}),
-    st(8, 'Другой конец', 'Фраза идёт как в теме, а последняя длинная нота приходит на другую клавишу.', 'six', 'theme', 'vars', 0, {v: ['one', 'end']})]},
-  {t: 'Через такт', s: [
-    st(4, 'Повтор', 'Круг Raining с темой, клавиши погашены. Играй фразы, которые помнишь, остальное слушай.', 'rain', 'theme', 'theme', 1),
-    st(10, 'Через такт', 'Каждый второй такт пустой. Пауза тоже часть фразы.', 'rain', 'theme', 'vars', 0, {v: ['gap']}),
-    st(8, 'Все пять', 'Все вариации на Raining, по очереди с приложением.', 'rain', 'theme', 'vars', 0, {v: ALL, turn: true})]},
-  {t: 'Вопрос и ответ: Bygone Days', s: [
-    st(5, 'Все пять', 'Все вариации подряд, клавиши погашены.', 'by', 'theme', 'vars', 1, {v: ALL}),
-    st(10, 'Ответ', 'Приложение играет вариацию, ты отвечаешь чем хочешь: её куском, своей фразой или одной длинной нотой.', 'by', 'theme', 'vars', 1, {v: ALL, turn: true}),
-    st(6, 'Свободно', 'Начинай каждый круг с первых нот темы и уходи в своё.', 'by', 'theme', 'free', 0)]},
-  {t: 'Вопрос и ответ: Sixth Station и Raining', s: [
-    st(8, 'Sixth Station', 'Приложение играет вариацию, ты отвечаешь чем хочешь: её куском, своей фразой или одной длинной нотой.', 'six', 'theme', 'vars', 1, {v: ALL, turn: true}),
-    st(8, 'Raining', 'То же на Raining.', 'rain', 'theme', 'vars', 1, {v: ALL, turn: true}),
-    st(6, 'Свободно', 'На круге Sixth Station.', 'six', 'theme', 'free', 0)]},
-  {t: 'Вторые части', s: [
-    st(8, 'Подъём', 'Bygone Days: одна фигура три раза, каждый раз на ступень выше. Возьми её как ещё одну фразу, остальное слушай.', 'by', 'rise', 'theme', 0),
-    st(8, 'Спуск', 'Sixth Station: правая крутит четыре ноты, бас уходит вниз.', 'six', 'fall', 'theme', 0),
-    st(6, 'Свободно', 'На спуске. Здесь почти любая белая клавиша звучит хорошо.', 'six', 'fall', 'free', 0)]},
-  {t: 'Три круга свободно', s: [
-    st(5, 'Bygone Days', 'Свободно, вслепую.', 'by', 'theme', 'free', 2),
-    st(5, 'Sixth Station', 'Свободно, вслепую.', 'six', 'theme', 'free', 2),
-    st(5, 'Raining', 'Свободно, вслепую.', 'rain', 'theme', 'free', 2)]},
-
-  {t: 'Bygone Days и Sixth Station', s: [
-    st(4, 'Повтор', 'Круг Bygone Days с темой, клавиши погашены. Играй фразы, которые помнишь, остальное слушай.', 'by', 'theme', 'theme', 1),
-    st(8, 'Туда', 'После Cmaj7 бас шагает вниз: C, B, A — и ты уже в Sixth Station. Можно одной левой: включи «Левая рука».', 'mix', 'by-six', 'theme', 0),
-    st(8, 'Обратно', 'G ведёт домой в Cmaj7, оттуда начинается тема.', 'mix', 'six-by', 'theme', 0)]},
-  {t: 'Sixth Station и Raining', s: [
-    st(4, 'Повтор', 'Мост из Bygone Days в Sixth Station.', 'mix', 'by-six', 'theme', 1),
-    st(8, 'Туда', 'Обе пьесы стоят на A. Меняется только ритм левой руки.', 'mix', 'six-rain', 'theme', 0),
-    st(8, 'Обратно', 'С Dm7 через G в Am add9. Левая заранее берёт три ноты вверх.', 'mix', 'rain-six', 'theme', 0)]},
-  {t: 'Raining и Bygone Days', s: [
-    st(4, 'Повтор', 'Мост из Sixth Station в Raining.', 'mix', 'six-rain', 'theme', 1),
-    st(8, 'Туда', 'Dm7, G7, Cmaj7: три шага из минора в мажор.', 'mix', 'rain-by', 'theme', 0),
-    st(8, 'Обратно', 'После Cmaj7 один такт E7, и ты в Am7.', 'mix', 'by-rain', 'theme', 0)]},
-  {t: 'Концовки', s: [
-    st(7, 'Bygone Days', 'Два аккорда качаются дважды, потом последний раскладывается вверх.', 'by', 'end', 'theme', 0),
-    st(7, 'Raining', 'Четыре аккорда и выдох.', 'rain', 'end', 'theme', 0),
-    st(8, 'Весь сет', 'Три пьесы подряд с подсказками. Левая идёт сама, правая играет фразы, которые помнишь.', 'mix', 'set', 'theme', 0)]},
-  {t: 'Сет', s: [
-    st(5, 'Повтор', 'Мост, который ещё не идёт сам. Выбери его кнопкой со стрелкой.', 'mix', 'by-six', 'theme', 1),
-    st(10, 'По названиям', 'Весь сет, клавиши погашены. Тему играй там, где помнишь, остальное своё.', 'mix', 'set', 'free', 1),
-    st(8, 'По очереди', 'Круг сета слушаешь, круг играешь.', 'mix', 'set', 'theme', 1, {turn: true})]},
-  {t: 'Запись', s: [
-    st(5, 'Повтор', 'Свободно на любой пьесе.', 'six', 'theme', 'free', 0),
-    st(10, 'Запись', 'Включи запись на телефоне. Десять минут сета вслепую. Ошибки не исправляй, иди дальше.', 'mix', 'set', 'free', 2),
-    st(5, 'Послушать', 'Послушай запись целиком. Найди одно место, которое тебе нравится.')]},
-  {t: 'Для слушателя', s: [
-    st(5, 'Повтор', 'Свободно на любой пьесе.', 'by', 'theme', 'free', 0),
-    st(15, 'Сет', 'Сыграй сет кому-нибудь вживую. Звук приложения выключен, круг идёт только на экране.', 'mix', 'set', 'free', 2, {snd: {L: false, R: false, M: false}})]}
-];
+// Цели: ярлыки настроек. Одни и те же для каждой пьесы; порядок на экране — от простого к сложному, но брать можно любую.
+const GOALS = [
+  ['bass', 'Мелодия и бас', 'Правой мелодия, левой одна нижняя нота на аккорд. По басу слышно, куда ведёт музыка.'],
+  ['chords', 'Мелодия и аккорды', 'Правой мелодия, левой три клавиши разом на аккорд. Слушай, как они ложатся под мелодию.'],
+  ['full', 'Целиком', 'Обе руки как в записи. Левая играет весь рисунок — слушай в нём тот же бас.'],
+  ['blind', 'Закрыв глаза', 'Подсказки гаснут, играешь то, что уже умеют руки. Можно закрыть глаза и слушать.'],
+  ['own', 'Свои ноты', 'Левая идёт, правая берёт редкие длинные ноты на жёлтых клавишах — те, что просятся.'],
+  ['answer', 'Вопрос — ответ', 'Звучит вариация, ты отвечаешь чем хочешь: её куском, своей фразой, одной длинной нотой.']];
 
 // ---------- состояние
 const S = {route: 'by', part: {by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', lh: 'bass', hint: 0, pool: ['skel', 'oct'], turn: false,
-  tempo: 60, snd: {L: true, R: true, M: true}, day: 0, step: 0, done: {}, secs: {}, seen: false};
+  tempo: 60, snd: {L: true, R: true, M: true}, ok: {}};
 try {
   const old = JSON.parse(localStorage.getItem('seven-chords') || '{}');
   if (old.tempo) S.tempo = old.tempo;
@@ -508,8 +393,10 @@ try {
 if (!ROUTE[S.route]) S.route = 'by';
 if (!LHS.some(x => x[0] === S.lh)) S.lh = 'bass';
 for (const r in ROUTE) if (!ROUTE[r].parts[S.part[r]]) S.part[r] = Object.keys(ROUTE[r].parts)[0];
-if (!DAYS[S.day]) S.day = 0;
-if (!DAYS[S.day].s[S.step]) S.step = 0;
+// от прежнего курса из 28 занятий в сохранённом ничего не нужно
+if (S.sndWas) S.snd = S.sndWas;
+for (const k of ['day', 'step', 'done', 'secs', 'seen', 'sndWas']) delete S[k];
+if (!S.ok || typeof S.ok !== 'object') S.ok = {};
 const save = () => { try { localStorage.setItem('seven-chords-2', JSON.stringify(S)); } catch (e) {} };
 
 const route = () => ROUTE[S.route], part = () => route().parts[S.part[S.route]];
@@ -835,7 +722,7 @@ function frame() {
   }
   if (figd && cur) figd.at(b >= 0 ? figd.X(Math.min(cur.b, b - cur.st)) : -20);
   const now = ac.currentTime;
-  if (b >= 0) { clock += now - lastT; const t = mmss(clock); if (t !== shown) $('run').textContent = shown = t; stepTime(now - lastT); }
+  if (b >= 0) { clock += now - lastT; const t = mmss(clock); if (t !== shown) $('run').textContent = shown = t; }
   lastT = now;
   raf = requestAnimationFrame(frame);
 }
@@ -1033,74 +920,38 @@ function waitNext() {
 }
 function tapped(n) { if (wt && !playing) got(n); }
 
-// ---------- занятие на сегодня
-const dayDone = d => DAYS[d].s.every((x, i) => (S.done[d] || [])[i]);
-function stepTime(dt) {
-  const key = S.day + '-' + S.step, was = Math.floor(S.secs[key] || 0);
-  S.secs[key] = (S.secs[key] || 0) + dt;
-  if (Math.floor(S.secs[key]) === was) return;
-  const stp = DAYS[S.day].s[S.step];
-  if (S.secs[key] >= stp.min * 60 && !(S.done[S.day] || [])[S.step]) { markDone(S.day, S.step); today(); }
-  else stepFill();
-  if (was % 10 === 9) save();
+// ---------- цели
+// Подсвечена цель, чьим настройкам сейчас соответствуют переключатели; скрытого «текущего занятия» нет.
+function goalNow() {
+  if (S.mode === 'theme') return S.hint === 2 ? 'blind' : S.lh === 'bass' ? 'bass' : S.lh === 'simple' ? 'chords' : 'full';
+  return S.mode === 'free' ? 'own' : S.mode === 'vars' && S.turn ? 'answer' : null;
 }
-function markDone(d, i) { S.done[d] = S.done[d] || []; S.done[d][i] = true; save(); }
-function stepFill() {
-  [...$('steps').children].forEach((b, i) => {
-    const stp = DAYS[S.day].s[i], done = (S.done[S.day] || [])[i];
-    b.style.setProperty('--p', (done ? 100 : Math.min(100, (S.secs[S.day + '-' + i] || 0) / (stp.min * 60) * 100)) + '%');
-    b.classList.toggle('done', !!done);
-  });
+function applyGoal(k) {
+  // подсказки гасит только «Закрыв глаза», по очереди играет только «Вопрос — ответ»
+  S.turn = k === 'answer';
+  if (k === 'blind') S.hint = 2; else if (S.hint === 2) S.hint = 0;
+  if (k === 'own') S.mode = 'free';
+  else if (k === 'answer') { S.mode = 'vars'; S.pool = ALL.slice(); }
+  else { S.mode = 'theme'; if (k !== 'blind') S.lh = k === 'bass' ? 'bass' : k === 'chords' ? 'simple' : 'full'; }
+  refresh(1);
 }
-function today() {
-  const day = DAYS[S.day];
-  $('courseBtn').textContent = `Занятие\u00a0${S.day + 1} из\u00a028`;
-  $('steps').replaceChildren(...day.s.map((stp, i) => {
-    const b = document.createElement('button'), a = document.createElement('span'), m = document.createElement('small');
-    a.textContent = stp.n; m.textContent = 'до\u00a0' + stp.min + '\u00a0мин'; b.append(a, m);
-    b.setAttribute('aria-pressed', i === S.step);
-    b.onclick = () => applyStep(i);
-    return b;
-  }));
-  stepFill();
-  const all = dayDone(S.day);
-  $('stepText').textContent = nb(all ? (S.day < 27 ? `Занятие закрыто. Следующее — «${DAYS[S.day + 1].t}».` : 'Курс пройден. Дальше играй сет как хочешь.') : day.s[S.step].d);
-  $('stepDone').textContent = all ? 'Следующее занятие' : 'Получается, дальше';
-  $('stepDone').hidden = all && S.day >= 27;
-}
-function applyStep(i) {
-  halt(); S.step = i;
-  const p = DAYS[S.day].s[i].set;
-  if (p) {
-    S.route = p.r; S.part[p.r] = p.p; S.mode = p.m; S.hint = p.h; S.turn = !!p.turn;
-    if (p.v) S.pool = p.v.slice();
-    // шаг может выключить звук приложения; на следующем шаге звук возвращается каким был
-    if (p.snd) { if (!S.sndWas) S.sndWas = S.snd; S.snd = Object.assign({}, p.snd); } else if (S.sndWas) { S.snd = S.sndWas; delete S.sndWas; }
-    build(); pin = p.pin === undefined ? null : p.pin;
+$('goals').replaceChildren(...GOALS.map(([k, n]) => {
+  const box = document.createElement('span'), a = document.createElement('button'), c = document.createElement('button');
+  box.className = 'goal'; box.dataset.k = k;
+  a.className = 'gn'; a.textContent = n; a.onclick = () => applyGoal(k);
+  c.className = 'gk'; c.setAttribute('aria-label', 'Получалось: ' + n); c.append(document.createElement('i'));
+  c.onclick = () => { const o = S.ok[S.route] = S.ok[S.route] || {}; if (o[k]) delete o[k]; else o[k] = true; refresh(); };
+  box.append(a, c); return box;
+}));
+function goalsMark() {
+  const now = goalNow(), ok = S.ok[S.route] || {};
+  for (const box of $('goals').children) {
+    const on = box.dataset.k === now;
+    box.classList.toggle('on', on); box.firstChild.setAttribute('aria-pressed', on); box.lastChild.setAttribute('aria-pressed', !!ok[box.dataset.k]);
   }
-  $('strip').dataset.b = ''; buildPicks(); today(); refresh(1);
 }
-$('stepDone').onclick = () => {
-  if (dayDone(S.day)) { if (S.day < 27) { S.day++; applyStep(0); } return; }
-  markDone(S.day, S.step);
-  const next = DAYS[S.day].s.findIndex((x, i) => !(S.done[S.day] || [])[i]);
-  if (next >= 0) applyStep(next); else { halt(); today(); refresh(1); }
-};
-function course() {
-  $('weeks').replaceChildren(...WEEKS.map((w, wi) => {
-    const box = document.createElement('div'), h = document.createElement('h3'), g = document.createElement('span'), days = document.createElement('div');
-    h.textContent = `Этап ${wi + 1}. ${w[0]}`; g.textContent = w[1]; h.append(g); days.className = 'days';
-    for (let d = wi * 7; d < wi * 7 + 7; d++) {
-      const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span');
-      n.textContent = d + 1; t.textContent = DAYS[d].t; b.append(n, t);
-      b.classList.toggle('done', dayDone(d)); b.setAttribute('aria-pressed', d === S.day);
-      b.onclick = () => { S.day = d; const first = DAYS[d].s.findIndex((x, i) => !(S.done[d] || [])[i]); applyStep(Math.max(0, first)); $('course').close(); };
-      days.append(b);
-    }
-    box.append(h, days); return box;
-  }));
-}
-$('courseBtn').onclick = () => { course(); $('course').showModal(); };
+$('goalHelp').replaceChildren(...GOALS.map(([k, n, d]) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = n + '. '; p.append(b, nb(d)); return p; }));
+$('courseBtn').onclick = () => $('course').showModal();
 $('courseClose').onclick = () => $('course').close();
 $('course').onclick = e => { if (e.target === $('course')) $('course').close(); };
 
@@ -1113,9 +964,9 @@ function buildPicks() {
   group('parts', Object.entries(route().parts).map(([k, p]) => [k, p.n]), k => { halt(); S.part[S.route] = k; pin = null; build(); refresh(1); });
 }
 function refresh(re) {
-  save(); document.documentElement.dataset.route = S.route;
+  save(); document.documentElement.dataset.route = S.route; document.documentElement.dataset.mode = S.mode;
   mark('routes', k => k === S.route); mark('parts', k => k === S.part[S.route]); mark('modes', k => k === S.mode); mark('hints', k => +k === S.hint); mark('lh', k => k === S.lh);
-  mark('snd', k => S.snd[k]); mark('vars', k => S.pool.includes(k));
+  mark('snd', k => S.snd[k]); mark('vars', k => S.pool.includes(k)); goalsMark();
   const melodic = S.mode === 'theme' || S.mode === 'vars';
   $('vars').style.display = S.mode === 'vars' ? '' : 'none';
   $('turn').style.visibility = melodic ? '' : 'hidden'; $('turn').setAttribute('aria-pressed', S.turn);
@@ -1149,9 +1000,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && pla
 new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentElement);
 
 build(); buildPicks();
-if (!S.seen) { S.seen = true; applyStep(0); } else { today(); refresh(1); }
+refresh(1);
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-22 22:34';
+const BUILD = '2026-12-22 22:51';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
@@ -1188,7 +1039,7 @@ try {
     if (document.readyState === 'complete') setTimeout(fonts, 2000); else addEventListener('load', () => setTimeout(fonts, 2000));
   }
 } catch (e) {}
-window.sevenChords = {S, ROUTE, DAYS, VARS, applyStep, start, halt, lhOf, lhGroups, get wt() { return wt; }, get mic() { return mic; }, get ac() { return ac; }, get segs() { return segs; }, get seq() { return seq; }};
+window.sevenChords = {S, ROUTE, GOALS, VARS, applyGoal, goalNow, start, halt, lhOf, lhGroups, get wt() { return wt; }, get mic() { return mic; }, get ac() { return ac; }, get segs() { return segs; }, get seq() { return seq; }};
 }
 </script>
 </body>
