@@ -40,7 +40,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 /* шапка: пьесы и справка */
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:6px 20px;background:var(--deep);transition:background .5s}
 #routes button{font-weight:600}
-#courseBtn{font-weight:600;border:2px solid rgba(255,255,255,.5)}
+#courseBtn,#melBtn{font-weight:600;border:2px solid rgba(255,255,255,.5)}
+#melBtn{margin-right:8px}
 
 /* цели: ярлыки настроек для выбранной пьесы, брать в любом порядке */
 #today{padding:6px 20px;background:rgba(0,0,0,.16)}
@@ -162,6 +163,31 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 #courseIn h3 span{font:400 16px var(--text);color:var(--soft);margin-left:8px}
 #courseTop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px 10px;flex:none}
 #courseClose{border:2px solid rgba(255,255,255,.5);font-weight:600}
+
+/* экран «Мелодии»: каждая мелодия целиком, одна под другой */
+#mel{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;margin:0;background:#0f4358;--soft:#d9e8ee}
+#melTop{display:flex;justify-content:space-between;align-items:center;padding:6px 20px;flex:none}
+#melTop h2{font-size:22px;margin:0;font-weight:700}
+#melClose,#melMark,#melPrev,#melNext{border:2px solid rgba(255,255,255,.5);font-weight:600}
+#melWhat{padding:2px 20px 6px;flex:none}
+#melWhat button{font-size:15px;padding:6px 12px}
+#lanes{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:0 20px}
+.lane{position:relative;flex:none;width:100%;height:76px;min-height:0;padding:0;border-radius:8px;background:rgba(0,0,0,.18);text-align:left;overflow:hidden;touch-action:pan-y}
+.lane.big{flex:1 0 236px;background:rgba(0,0,0,.3);touch-action:none}
+.lane svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lane .ln{position:absolute;left:12px;top:4px;font-size:14px;font-weight:700;line-height:20px}
+.lane .lc{position:absolute;right:12px;top:4px;font-size:14px;font-weight:600;line-height:20px;color:var(--soft)}
+.lane text{font-family:var(--display);font-weight:600;fill:#fff}
+#melBot{display:flex;align-items:center;gap:10px 12px;padding:10px 20px 12px;flex:none}
+#melPlay{background:var(--red);font-weight:700;font-size:18px;min-width:120px;min-height:50px}
+#melPrev,#melNext{min-width:44px;min-height:50px;padding:0;font-size:22px}
+#melSay{flex:1;font:400 17px/1.35 var(--text);margin:0;min-height:46px;display:flex;align-items:center}
+#melMark{min-width:178px;min-height:50px;white-space:nowrap}
+#melMark[aria-pressed=true]{background:#fff;color:var(--keyink);border-color:#fff}
+#melMark:disabled{opacity:.45;cursor:default}
+@media(max-width:900px){.lane{height:100px}.lane.big{flex-basis:380px}#melBot{flex-wrap:wrap}#melSay{order:-1;flex:1 0 100%}#melMark{margin-left:auto}}
+@media(max-height:720px) and (min-width:900px){#melBot{padding-block:6px}.lane{height:64px}}
+#verIn:empty{display:none}
 </style>
 </head>
 <body>
@@ -170,7 +196,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <header>
 <h1 class="vh">Семь аккордов</h1>
 <div class="pick" id="routes" role="group" aria-label="Пьеса"></div>
-<span id="hd"><button id="ver" type="button"></button><button id="courseBtn" aria-haspopup="dialog">Как устроено</button></span>
+<span id="hd"><button id="ver" type="button"></button><button id="melBtn" aria-haspopup="dialog">Мелодии</button><button id="courseBtn" aria-haspopup="dialog">Как устроено</button></span>
 </header>
 
 <section id="today" aria-label="Цели">
@@ -217,6 +243,13 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </div>
 
+<dialog id="mel" aria-labelledby="melH">
+<div id="melTop"><h2 id="melH">Мелодии</h2><button id="melClose">Закрыть</button></div>
+<div class="pick" id="melWhat" role="group" aria-label="Что показать во всех мелодиях"></div>
+<div id="lanes"></div>
+<div id="melBot"><button id="melPlay">Играть</button><button id="melPrev" aria-label="Предыдущая нота">‹</button><button id="melNext" aria-label="Следующая нота">›</button><p id="melSay" role="status"></p><button id="melMark" aria-pressed="false">Цепляет здесь</button></div>
+</dialog>
+
 <dialog id="course" aria-labelledby="courseH">
 <div id="courseTop"><h2 id="courseH">Как устроено</h2><button id="courseClose">Закрыть</button></div>
 <div id="courseIn">
@@ -226,10 +259,11 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <p>Круг — цепочка аккордов, которая повторяется. Такт — одна её клетка: нажми на неё, и повторяться будет только она.</p>
 <p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; знак ✓ после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
 <p>Anduin звучит в ми миноре, как в записи. Три последние части — твоя мелодия от B, ритм подогнан под такты. Сначала она как есть, потом с добавленной F♯, потом над аккордами темы. Bygone Days, The Sixth Station и It’s Raining перенесены в до мажор и ля минор. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Так почти всё лежит на белых клавишах, и между этими тремя можно переходить без остановки. Клавиша C4 с красной чертой — середина клавиатуры.</p>
+<p id="verIn"></p>
 </div>
 </dialog>
 
-<script src="listen.js?v=202612252216"></script>
+<script src="listen.js?v=202612252236"></script>
 <script>
 'use strict';
 {
@@ -1040,14 +1074,180 @@ $('skip').onclick = waitNext;
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { halt(); refresh(1); } });
 new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentElement);
 
+// ---------- экран «Мелодии»: каждая мелодия целиком и сравнение
+// Дорожка: части одной пьесы подряд, без деления. home — главная нота (дом), от неё считается высота.
+const LANES = {
+  and: {n: 'Anduin', r: 'and', p: ['theme', 'rise', 'top'], home: 'E4'},
+  still: {n: 'Anduin, тихий отрезок', r: 'and', p: ['still'], home: 'E4'},
+  yours: {n: 'Твоя от B', r: 'and', p: ['yours'], home: 'B4'},
+  by: {n: NM.by, r: 'by', p: ['theme', 'rise', 'end'], home: 'C5'},
+  six: {n: NM.six, r: 'six', p: ['theme', 'bells', 'fall'], home: 'A4'},
+  rain: {n: NM.rain, r: 'rain', p: ['theme', 'end'], home: 'A4'}
+};
+for (const k in LANES) {
+  const L = LANES[k]; L.home = N(L.home); L.ns = []; L.ch = []; L.lh = []; let t0 = 0;
+  L.p.forEach(p => ROUTE[L.r].parts[p].blocks.forEach(b => b.cells.forEach(c => {
+    c.subs.forEach(s => { const own = c.lh.filter(o => o.t >= s.t - 1e-6 && o.t < s.t + s.b - 1e-6); L.ch.push({t: t0 + s.t, b: s.b, n: s.n, bass: Math.min(...own.map(o => o.n))}); });
+    c.lh.forEach(o => { const s = chordAt(c, o.t); L.lh.push({t: t0 + o.t, n: o.n, p: Math.max(o.d, s.t + s.b - o.t), sz: o.sz}); });
+    c.m.forEach(o => { const s = chordAt(c, o.t); L.ns.push({t: t0 + o.t, n: o.n, d: o.d, p: Math.max(o.d, s.t + s.b - o.t), k: kind(s.n, o.n)}); });
+    t0 += c.b;
+  })));
+  L.b = t0; L.hi = Math.max(...L.ns.map(o => o.n)); L.lo = Math.min(...L.ns.map(o => o.n));
+  L.ns.forEach((o, i) => {
+    const p = L.ns[i - 1]; o.c = L.ch.filter(c => c.t <= o.t + 1e-6).pop();
+    o.f = {peak: o.n === L.hi, bass: !!p && p.n === o.n && p.c.bass !== o.c.bass, leap: !!p && Math.abs(o.n - p.n) >= 5 && (i < 2 || Math.abs(p.n - L.ns[i - 2].n) < 5), rub: o.k === 'K'};
+  });
+}
+// что показать: одно свойство сразу во всех дорожках
+const LOOK = [['all', 'Все ноты'], ['peak', 'Вершина'], ['bass', 'Та же нота, новый бас'], ['leap', 'Скачок'], ['rub', 'Неустойчивая'], ['mark', 'Цепляет']];
+const ME = {k: 'and', look: 'all', i: -1, on: false, t0: 0, b0: 0, timer: 0, raf: 0};
+S.marks = S.marks && typeof S.marks === 'object' ? S.marks : {};
+const marks = k => S.marks[k] || [], marked = (k, o) => marks(k).includes(o.t);
+const places = n => n + (n % 10 === 1 && n % 100 !== 11 ? ' место' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? ' места' : ' мест');
+const KCOL = {S: '#f6c445', K: '#e2412e', T: '#fbe6ad'};
+const longest = Math.max(...Object.values(LANES).map(L => L.b));
+const upMost = Math.max(...Object.values(LANES).map(L => L.hi - L.home)), downMost = Math.min(...Object.values(LANES).map(L => L.lo - L.home));
+function lane(k, box) {
+  const L = LANES[k], big = k === ME.k, W = box.clientWidth, H = box.clientHeight, x0 = big ? 64 : 12, x1 = W - 16;
+  // выбранная мелодия на всю ширину; остальные в общем масштабе по времени и по высоте, чтобы рисунки можно было сравнивать
+  const px = big ? (x1 - x0) / L.b : (x1 - x0) / longest, X = t => x0 + t * px;
+  const top = big ? 50 : 28, bot = big ? H - 94 : H - 9, hi = big ? Math.max(L.hi, L.home) : L.home + upMost, lo = big ? Math.min(L.lo, L.home) : L.home + downMost;
+  const Y = n => bot - (n - lo) / (hi - lo) * (bot - top), hit = o => ME.look === 'all' || (ME.look === 'mark' ? marked(k, o) : o.f[ME.look]), dim = ME.look !== 'all';
+  let h = '';
+  const T = (x, y, s, sz, a, x2) => `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${a || 'middle'}" ${x2 || ''}>${s}</text>`;
+  h += `<line x1="${x0}" x2="${X(L.b)}" y1="${Y(L.home)}" y2="${Y(L.home)}" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+  if (big) h += T(12, Y(L.home) + 5, 'дом ' + NAME[L.home % 12], 14, 'start');
+  if (dim) L.ns.forEach(o => { if (hit(o)) h += `<rect x="${X(o.t) - 6}" y="${big ? 28 : 24}" width="${Math.max(12, o.d * px + 4)}" height="${bot + 10 - (big ? 28 : 24)}" rx="4" fill="#fff" fill-opacity=".2"/>`; });
+  let d = '';
+  L.ns.forEach((o, i) => {
+    const a = X(o.t), y = Y(o.n), b = Math.max(a, X(o.t + o.d) - Math.min(6, px * .3)), p = L.ns[i - 1];
+    if (!p || o.t - p.t - p.d > 2) d += `M${a} ${y}`; else { const q = Math.max(X(p.t), X(p.t + p.d) - Math.min(6, px * .3)), m = (q + a) / 2; d += `C${m} ${Y(p.n)} ${m} ${y} ${a} ${y}`; }
+    d += `L${b} ${y}`;
+  });
+  h += `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${dim ? .4 : 1}" stroke-width="${big ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let last = -99;
+  L.ns.forEach((o, i) => {
+    const x = X(o.t), y = Y(o.n), on = hit(o), sel = big && i === ME.i, gap = Math.min(i ? x - X(L.ns[i - 1].t) : 99, L.ns[i + 1] ? X(L.ns[i + 1].t) - x : 99);
+    if (dim && on && ME.look === 'bass' && big) h += `<line x1="${x}" x2="${x}" y1="${y}" y2="${H - 26}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`;
+    if ((big || dim) && on || sel) h += `<circle cx="${x}" cy="${y}" r="${sel ? 9 : dim ? 6 : Math.max(3, Math.min(8, gap * .42))}" fill="${KCOL[o.k]}" ${sel ? 'stroke="#fff" stroke-width="3"' : o.k === 'K' ? 'stroke="#fff" stroke-width="1.5"' : ''}/>`;
+    if (big && (sel || (dim ? on : gap >= 9 || !i || o.f.peak || o.d >= 1) && x - last >= 15)) {
+      // на спуске линия приходит сверху: буква уходит под точку, чтобы не лечь на линию
+      const p = L.ns[i - 1]; h += T(x, p && p.n > o.n ? y + 23 : y - 13, NAME[o.n % 12], 13); last = x; }
+    if (marked(k, o)) h += `<path transform="translate(${x - 8} ${big ? 27 : 22}) scale(${big ? 1 : .8})" d="M8 14C-4 6 1-1 5 1c1.600.8 2.600 2 3 3 .4-1 1.400-2.200 3-3 4-2 9 5-3 13z" fill="#fff"/>`;
+  });
+  if (big) {
+    // подряд одинаковые аккорды — одна плашка; под ней бас ступеньками
+    const cs = []; L.ch.forEach(c => { const p = cs[cs.length - 1]; if (p && p.n === c.n) p.b += c.b; else cs.push({t: c.t, b: c.b, n: c.n}); });
+    cs.forEach(c => { const w = c.b * px - 2, s = show(c.n), root = /^[A-G][♯♭]?m?/.exec(s)[0], v = s.length * 8 < w ? s : root.length * 8 < w ? root : '';
+      h += `<rect x="${X(c.t)}" y="${H - 62}" width="${w}" height="24" rx="4" fill="#fff" fill-opacity=".14"/>` + (v ? T(X(c.t) + w / 2, H - 45, v, 13) : ''); });
+    const bs = L.ch.map(c => c.bass), bl = Math.min(...bs), bh = Math.max(...bs), YB = n => H - 8 - (bh === bl ? .5 : (n - bl) / (bh - bl)) * 20;
+    let b = ''; L.ch.forEach((c, i) => { b += `${i ? 'L' : 'M'}${X(c.t)} ${YB(c.bass)}L${X(c.t + c.b)} ${YB(c.bass)}`; });
+    h += T(12, H - 45, 'аккорд', 13, 'start') + T(12, H - 14, 'бас', 13, 'start') + `<path d="${b}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linejoin="round"/>`;
+    h += `<line id="melCur" x1="-9" x2="-9" y1="28" y2="${H - 4}" stroke="#fff" stroke-width="2"/>`;
+    ME.X = X; ME.inv = x => (x - x0) / px;
+  }
+  box.querySelector('svg').innerHTML = h;
+  const cnt = L.ns.filter(hit).length;
+  box.querySelector('.lc').textContent = !dim ? '' : cnt ? places(cnt) : 'нет';
+}
+// что сходится в отмеченных местах: доля среди отметок рядом с долей среди всех нот
+function melSum() {
+  const F = {peak: 'вершина', bass: 'та же нота над новым басом', leap: 'скачок', rub: 'неустойчивая нота'}, all = [], ms = [];
+  for (const k in LANES) LANES[k].ns.forEach(o => { all.push(o); if (marked(k, o)) ms.push(o); });
+  if (!ms.length) return 'Включи мелодию, коснись места, которое цепляет, и нажми «Цепляет здесь».';
+  if (ms.length < 5) return `Отмечено: ${ms.length}. Для сравнения нужно хотя бы пять мест, лучше из разных мелодий.`;
+  const r = Object.keys(F).map(f => ({f, a: ms.filter(o => o.f[f]).length, q: all.filter(o => o.f[f]).length / all.length})).filter(x => x.a >= 3 && x.a / ms.length >= 2 * x.q).sort((x, y) => y.a / ms.length / y.q - x.a / ms.length / x.q)[0];
+  return r ? `Чаще обычного: ${F[r.f]}. Среди отметок ${r.a} из ${ms.length}, среди всех нот ${Math.round(r.q * 100)} из 100.` : `Отмечено: ${ms.length}. Общего пока не видно. Сравниваю вершины, скачки, неустойчивые ноты и новый бас под той же нотой.`;
+}
+function melText() {
+  const L = LANES[ME.k], o = L.ns[ME.i];
+  $('melMark').disabled = !o; $('melMark').setAttribute('aria-pressed', !!o && marked(ME.k, o));
+  let s;
+  if (!o) s = ME.look === 'mark' ? melSum() : 'Коснись ноты, чтобы услышать её с басом. Зацепило — нажми «Цепляет здесь». Жёлтая — опора, красная тянет к соседней, светлая — проходная.';
+  else {
+    const p = L.ns[ME.i - 1], w = [`${NAME[o.n % 12]} над ${show(o.c.n)}: ${{S: 'опора', K: 'неустойчивая, тянет на соседнюю опору', T: 'проходная'}[o.k]}.`];
+    if (o.f.peak) w.push('Вершина мелодии.');
+    if (o.f.bass) w.push(`Нота та же, а бас сменился: ${NAME[p.c.bass % 12]} → ${NAME[o.c.bass % 12]}.`);
+    if (o.f.leap) w.push(o.n > p.n ? 'Скачок вверх.' : 'Скачок вниз.');
+    s = w.join(' ');
+  }
+  $('melSay').textContent = nb(s);
+}
+function melDraw() {
+  const box = $('lanes'), order = [ME.k, ...Object.keys(LANES).filter(k => k !== ME.k)];
+  if (box.dataset.o !== order.join()) {
+    box.dataset.o = order.join(); box.scrollTop = 0;
+    box.replaceChildren(...order.map(k => {
+      const e = document.createElement(k === ME.k ? 'div' : 'button'); e.className = 'lane' + (k === ME.k ? ' big' : ''); e.dataset.k = k;
+      e.innerHTML = '<svg aria-hidden="true"></svg><span class="ln"></span><span class="lc"></span>'; e.querySelector('.ln').textContent = LANES[k].n;
+      if (k === ME.k) { const go = ev => { const t = ME.inv(ev.clientX - e.getBoundingClientRect().left); melPick(LANES[k].ns.reduce((b, o, i, a) => Math.abs(o.t - t) < Math.abs(a[b].t - t) ? i : b, 0)); };
+        e.addEventListener('pointerdown', ev => { melStop(); e.setPointerCapture(ev.pointerId); ME.i = -1; go(ev); }); e.addEventListener('pointermove', ev => { if (ev.buttons) go(ev); }); }
+      else e.onclick = () => { melStop(); ME.k = S.melo = k; ME.i = -1; save(); melDraw(); };
+      return e;
+    }));
+  }
+  for (const e of box.children) lane(e.dataset.k, e);
+  mark('melWhat', k => k === ME.look); melText();
+}
+function melPick(i) {
+  const L = LANES[ME.k]; i = Math.max(0, Math.min(L.ns.length - 1, i));
+  if (i === ME.i) return;
+  ME.i = i; audio(); const o = L.ns[i];
+  tone(o.n, ac.currentTime, 1.6, .5); tone(o.c.bass, ac.currentTime, 1.6, .5);
+  lane(ME.k, $('lanes').firstChild); melText();
+}
+const melSpb = () => 60 / ROUTE[LANES[ME.k].r].bpm;
+function melStop() { if (!ME.on) return; ME.on = false; clearInterval(ME.timer); cancelAnimationFrame(ME.raf); stopAll(); $('melPlay').textContent = 'Играть'; }
+function melPlay() {
+  if (ME.on) { melStop(); lane(ME.k, $('lanes').firstChild); melText(); return; }
+  audio(); stopAll();
+  const L = LANES[ME.k], sp = melSpb(), at0 = L.ns[ME.i] ? L.ns[ME.i].t : 0, t0 = ac.currentTime + .2;
+  // начали с середины аккорда: его левая рука берётся сразу
+  const cn = L.ch.filter(c => c.t <= at0 + 1e-6).pop(), q = L.ns.filter(o => o.t >= at0 - 1e-6).map(o => ({t: o.t, n: o.n, p: o.p, v: .42}));
+  L.lh.forEach(o => { const cut = o.t < at0 - 1e-6; if (cut && o.t < cn.t - 1e-6) return; q.push({t: cut ? at0 : o.t, n: o.n, p: cut ? o.t + o.p - at0 : o.p, v: o.sz > 1 ? .34 : .5}); });
+  q.sort((a, b) => a.t - b.t); ME.on = true; let j = 0; $('melPlay').textContent = 'Стоп';
+  const pump = () => { while (j < q.length && t0 + (q[j].t - at0) * sp < ac.currentTime + .25) { const o = q[j++]; if (o.p > 0) tone(o.n, Math.max(ac.currentTime, t0 + (o.t - at0) * sp), Math.min(o.p * sp * .98, 3.6), o.v); } };
+  pump(); ME.timer = setInterval(pump, 40);
+  const step = () => {
+    if (!ME.on) return;
+    const b = at0 + (ac.currentTime - t0) / sp;
+    if (b > L.b + .5) { melStop(); ME.i = -1; melDraw(); return; }
+    let i = -1; L.ns.forEach((o, x) => { if (o.t <= b + 1e-3) i = x; });
+    if (i !== ME.i && b >= at0) { ME.i = i; lane(ME.k, $('lanes').firstChild); melText(); }
+    const c = $('melCur'), x = ME.X(Math.max(at0, Math.min(L.b, b))); if (c) { c.setAttribute('x1', x); c.setAttribute('x2', x); }
+    ME.raf = requestAnimationFrame(step);
+  };
+  step();
+}
+group('melWhat', LOOK, k => { ME.look = k; if (!ME.on && k === 'mark') ME.i = -1; melDraw(); });
+$('melBtn').onclick = () => {
+  if (mic.on) micOff(); halt(); refresh(1);
+  ME.k = LANES[S.route] ? S.route : LANES[S.melo] ? S.melo : 'and';
+  if (S.route === 'and' && LANES[S.part.and]) ME.k = S.part.and;
+  ME.i = -1; ME.look = 'all'; $('lanes').dataset.o = ''; $('mel').showModal(); melDraw();
+};
+$('melClose').onclick = () => $('mel').close();
+$('mel').addEventListener('close', melStop);
+$('melPlay').onclick = melPlay;
+$('melPrev').onclick = () => { melStop(); melPick(ME.i < 0 ? 0 : ME.i - 1); };
+$('melNext').onclick = () => { melStop(); melPick(ME.i + 1); };
+// во время игры палец отстаёт от уха: отметка ставится на ту ноту, что звучит сейчас, поправить можно кнопками ‹ ›
+$('melMark').onclick = () => {
+  const o = LANES[ME.k].ns[ME.i]; if (!o) return;
+  const a = marks(ME.k); S.marks[ME.k] = a.includes(o.t) ? a.filter(t => t !== o.t) : a.concat(o.t);
+  save(); melDraw();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) melStop(); });
+new ResizeObserver(() => { if ($('mel').open) melDraw(); }).observe($('lanes'));
+
 build(); buildPicks();
 refresh(1);
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-25 22:16';
+const BUILD = '2026-12-25 22:36';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
-  $('ver').textContent = newer ? 'Обновить: есть новая версия' : m ? `версия ${m[2]}.${m[1]} ${m[3]}` : '';
+  $('ver').textContent = newer ? 'Обновить' : ''; $('verIn').textContent = m ? `Версия ${m[2]}.${m[1]} ${m[3]}` : '';
   $('ver').classList.toggle('new', !!newer); $('ver').disabled = !newer;
 }
 function update(force) {
@@ -1062,7 +1262,7 @@ async function checkUpdate() {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
     const v = r.ok ? (await r.json()).build : '';
     newer = v && v > BUILD ? v : ''; verShow();
-    if (newer && !playing && !mic.on && !$('course').open) update();
+    if (newer && !playing && !mic.on && !$('course').open && !$('mel').open) update();
   } catch (e) {}
 }
 $('ver').onclick = () => { if (newer) update(true); };
