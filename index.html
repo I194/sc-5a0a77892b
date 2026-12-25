@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Семь аккордов</title>
-<meta name="claude:search" content="Курс импровизации на пианино для планшета. Три пьесы в одной тональности: левая рука, темы, вариации и переходы между пьесами, шесть целей на каждую пьесу в любом порядке. Клавиатура показывает нужные клавиши, а микрофон проверяет, те ли клавиши взяты, и может ждать игрока. Piano improvisation trainer with a practice plan and microphone note checking.">
+<meta name="claude:search" content="Курс импровизации на пианино для планшета. Четыре пьесы: левая рука, темы, вариации и переходы между пьесами, шесть целей на каждую пьесу в любом порядке. Клавиатура показывает нужные клавиши, а микрофон проверяет, те ли клавиши взяты, и может ждать игрока. Piano improvisation trainer with a practice plan and microphone note checking.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +19,7 @@
 /* Одно цветное поле на пьесу, крупное имя аккорда слева, рисунок фразы справа, клавиатура во всю ширину внизу. */
 :root{color-scheme:dark;--field:#17607d;--deep:#0f4358;--ink:#fff;--soft:#d9e8ee;--sun:#f6c445;--red:#e2412e;--pass:#fbe6ad;--ok:#8fe0b0;--keyink:#14232b;
 --display:Montserrat,"Helvetica Neue",Arial,sans-serif;--text:Lora,Georgia,serif}
+:root[data-route="and"]{--field:#3f5a94;--deep:#2a3f6d;--soft:#dfe6f4}
 :root[data-route="six"]{--field:#3a7a72;--deep:#25554f;--soft:#dcebe8}
 :root[data-route="rain"]{--field:#474d63;--deep:#2f3447;--soft:#e0e2ea}
 :root[data-route="mix"]{--field:#6a5062;--deep:#493644;--soft:#ecdfe7}
@@ -224,11 +225,11 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <p>У левой руки три ступени. «Бас» — одна нижняя нота на аккорд; по ней слышно, куда ведёт музыка, например A → D → G → C. «Аккорды» — три клавиши разом. «Как в записи» — весь рисунок из оригинала. Тяга — в басу: когда слышишь её, аккорды уже не зубрёжка.</p>
 <p>Круг — цепочка аккордов, которая повторяется. Такт — одна её клетка: нажми на неё, и повторяться будет только она.</p>
 <p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; знак ✓ после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
-<p>Все три пьесы перенесены в до мажор и ля минор. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Так почти всё лежит на белых клавишах, и из пьесы в пьесу можно переходить без остановки. Клавиша C4 с красной чертой — середина клавиатуры.</p>
+<p>Anduin звучит в ми миноре, как в записи. Три последние части — твоя мелодия от B, ритм подогнан под такты. Сначала она как есть, потом с добавленной F♯, потом над аккордами темы. Bygone Days, The Sixth Station и It’s Raining перенесены в до мажор и ля минор. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Так почти всё лежит на белых клавишах, и между этими тремя можно переходить без остановки. Клавиша C4 с красной чертой — середина клавиатуры.</p>
 </div>
 </dialog>
 
-<script src="listen.js?v=202612222251"></script>
+<script src="listen.js?v=202612252216"></script>
 <script>
 'use strict';
 {
@@ -251,7 +252,8 @@ Object.entries({
   'Fmaj7':'F A C E|G', 'G/F':'G B D F|A', 'Em7':'E G B D|A', 'Am7':'A C E G|B', 'Dm7':'D F A C|E', 'G7':'G B D F|A',
   'Cmaj7':'C E G B|D', 'C7':'C E G Bb|D', 'E7':'E G# B D|F', 'Bbmaj7':'Bb D F A|C', 'F/A':'F A C|G', 'C6':'C E G A|D',
   'Am add9':'A C E|B', 'Fmaj7/A':'F A C E|B', 'F6':'F A C D|G', 'G':'G B D|C', 'E':'E G# B|C', 'Gm7':'G Bb D F|A',
-  'F7':'F A C Eb|G', 'Bb6':'Bb D F G|C', 'D7sus4':'D G A C|E', 'G/B':'G B D|C'
+  'F7':'F A C Eb|G', 'Bb6':'Bb D F G|C', 'D7sus4':'D G A C|E', 'G/B':'G B D|C',
+  'Em':'E G B|F#', 'C':'C E G|D', 'D':'D F# A|E', 'Bm':'B D F#|C#', 'A':'A C# E|B', 'F#m':'F# A C#|G#'
 }).forEach(([k, v]) => { const [t, c] = v.split('|'); CHORD[k] = {t: t.split(' ').map(pc), k: c.split(' ').map(pc)}; });
 const kind = (ch, n) => CHORD[ch].k.includes(n % 12) ? 'K' : CHORD[ch].t.includes(n % 12) ? 'S' : 'T';
 
@@ -329,7 +331,38 @@ const MX = {
   g7: cell('G7', stride('G2', 'F3 B3 D4', 'D3'), '1 D5 2, 3 B4 2', 'G7 тянет в Cmaj7. Левая возвращается к рисунку «бас, аккорд».'),
   e7: cell('E7', '1 E3 1.5, 2.5 G#3 B3 D4 1.5, 4 B3 1', '1 B4 3', 'E7 поворачивает из мажора в минор.')
 };
-const NM = {by: 'Bygone Days', six: 'The Sixth Station', rain: 'It’s Raining Somewhere Else'};
+// Anduin (A World Divided), ми минор, как в записи. Мелодия и бас сверены: запись, партитура для ансамбля, диктовка на слух.
+// Гитара берёт только корень, квинту и октаву. В такте Em верхнюю E берёт правая рука: это та же клавиша.
+const p3 = (a, b, c) => `1 ${a} ${b}${c ? ' ' + c : ''} 4`;
+const gEm = p3('E3', 'B3'), gEm8 = p3('E3', 'B3', 'E4'), gC = p3('C3', 'G3', 'C4'), gD = p3('D3', 'A3', 'D4'), gBm = p3('B2', 'F#3', 'B3');
+const AND = {
+  a1: cell('Em', gEm, '1 E4 2, 3 F#4 1, 4 G4 1', 'Дом E и два шага вверх. F♯ трётся о E, на G трение проходит.'),
+  a2: cell('C', gC, '1 G4 2, 3 A4 1, 4 B4 1', 'G повторяется, а бас ушёл вниз. Дальше два шага вверх, до B.'),
+  a3: cell('D', gD, '1 A4 2, 3 G4 1, 4 F#4 1', 'С вершины вниз по ступеням.'),
+  a4: cell('Bm', gBm, '1 F#4 1, 2 D4 1, 3 F#4 1, 4 G4 1', 'F♯ повторяется над новым басом. Провал на D и подъём до G.'),
+  b3: cell('D', gD, '1 E5 2, 3 D5 2', 'Вместо шага вниз мелодия взлетает на E.'),
+  b4: cell('Bm', gBm, '1 B4 3, 4 D5 1', 'Длинная B и шаг обратно вверх.'),
+  b5: cell('Em', gEm8, '1 E5 3, 4 D5 1', 'Верхняя E над своим аккордом. Мелодия дома, только октавой выше.'),
+  b6: cell('C', gC, '1 B4 2, 3 A4 2', 'Начинается долгий спуск.'),
+  b7: cell('D', gD, '1 A4 2, 3 F#4 2', 'A остаётся на месте, меняется бас.'),
+  c3: cell('D', gD, '1 D5 2, 3 F#5 2', 'Скачок на F♯, самую высокую ноту в этом куске.'),
+  c4: cell('Bm', gBm, '1 B4 2, 3 D5 2', 'Отступление перед последним шагом.'),
+  c5: cell('Em', gEm8, '1 E5 4', 'Дом. Нота тянется, гитара под ней затихает.'),
+  q1: cell('Em', gEm8, '1 A4 1, 2 B4 1, 3 G4 1, 4 B4 1', 'Левая только держит. A трётся о B, на G становится гладко.'),
+  q2: cell('Em', gEm8, '1 F#4 1, 2 B4 1, 3 G4 1, 4 B4 1', 'Теперь F♯ трётся о E, и снова гладкая G.'),
+  q3: cell('Em', gEm8, '1 F#4 1, 2 B4 1, 3 G4 1, 4 C5 1', 'Последняя нота уже зовёт следующий аккорд.'),
+  q4: cell('C', '1 C3 C4 4', '2 C5 1, 3 A4 1, 4 G4 1', 'Бас наконец сменился.'),
+  q5: cell('C', '1 C3 C4 4', '1 F#4 3, 4 C5 1', 'Спуск останавливается на F♯.'),
+  q6: cell('Bm', '1 B3 4', '2 C5 1, 3 A4 1, 4 G4 1', 'Тот же спуск, а в левой одна высокая B.'),
+  q7: cell('Bm', '1 B3 4', '1 F#4 1, 2 D5 2', 'Мелодия повисает на D. В записи отсюда снова идёт тема.')
+};
+// мелодия пользователя от B: ноты его, ритм подогнан под такты темы
+const yBm = p3('B2', 'F#3', 'B3'), yG = p3('G2', 'D3', 'G3'), yA = p3('A2', 'E3', 'A3'), yF = p3('F#2', 'C#3', 'F#3');
+const YM = ['1 B4 2, 3 C#5 1, 4 D5 1', '1 D5 2, 3 E5 2', '1 D5 2, 3 C#5 2', '1 A4 2, 3 C#5 1, 4 D5 1', '1 B4 4'];
+const YP = [YM[0], '1 D5 2, 3 E5 1, 4 F#5 1', '1 E5 2, 3 D5 1, 4 C#5 1', '1 C#5 1, 2 A4 1, 3 C#5 1, 4 D5 1', YM[4]];
+const five = (ch, lh, m, w) => ch.map((c, i) => cell(c, lh[i], m[i], w[i]));
+const HB = [['Bm', 'G', 'A', 'F#m', 'Bm'], [yBm, yG, yA, yF, yBm]], HE = [['Em', 'C', 'D', 'Bm', 'Em'], [gEm8, gC, gD, gBm, gEm8]];
+const NM = {and: 'Anduin', by: 'Bygone Days', six: 'The Sixth Station', rain: 'It’s Raining Somewhere Else'};
 const one = (n, lh, cells) => ({n, lh, blocks: [{n: '', cells}]});
 const join = (n, a, an, m, b, bn) => ({n, lh: 'Следи, где меняется рисунок левой руки. Это и есть переход между пьесами.', blocks: [{n: an, cells: a}, {n: 'Мост', cells: m}, {n: bn, cells: b}]});
 const ROUTE = {
@@ -344,6 +377,14 @@ const ROUTE = {
   rain: {n: NM.rain, bpm: 96, parts: {
     theme: one('Тема', 'Нижняя нота на раз, три клавиши разом между «два» и «три», средняя из них на четыре. Рука не меняет форму, она переезжает.', [RAIN.a, RAIN.e, RAIN.g, RAIN.d]),
     end: one('Концовка', 'Бас на раз, аккорд на два. Рука переезжает к аккорду, поэтому бас держи правой педалью.', [RAIN.e1, RAIN.e2, RAIN.e3, RAIN.e4, RAIN.e5])}},
+  and: {n: NM.and, bpm: 88, parts: {
+    theme: one('Тема', '', [AND.a1, AND.a2, AND.a3, AND.a4]),
+    rise: one('Взлёт', '', [AND.a1, AND.a2, AND.b3, AND.b4, AND.b5, AND.b6, AND.b7, AND.a4]),
+    top: one('Вершина', '', [AND.a1, AND.a2, AND.c3, AND.c4, AND.c5]),
+    still: one('Тишина', '', [AND.q1, AND.q2, AND.q1, AND.q3, AND.q4, AND.q5, AND.q6, AND.q7]),
+    yours: one('Твоя от B', '', five(HB[0], HB[1], YM, ['Те же два шага вверх, что в теме, только дом теперь B.', 'Два шага: D и E. Выше мелодия не идёт.', 'Сразу назад, по ступеням.', 'Провал на A и подъём до D.', 'Дом.'])),
+    peak: one('Твоя с F♯', '', five(HB[0], HB[1], YP, ['Начало то же самое.', 'D, E и ещё шаг вверх, на F♯.', 'Теперь спуск идёт с высоты.', 'C♯ повторяется над новым басом. Провал на A и подъём до D.', 'Дом.'])),
+    old: one('Твоя над Em', '', five(HE[0], HE[1], YM, ['Твоя мелодия, но под ней аккорды темы. B здесь уже не дом.', 'Те же D и E, а в басу теперь C.', 'В басу D, над ним C♯. Послушай их вместе.', 'A и C♯ не входят в аккорд, D входит.', 'Мелодия кончилась на B, а дом здесь E.']))}},
   mix: {n: 'Мосты', bpm: 80, parts: {
     'by-six': join('Bygone → Sixth', [BY.c4, MX.cmaj], NM.by, [MX.gb], [SIX.s1, SIX.s2], NM.six),
     'six-by': join('Sixth → Bygone', [SIX.s3, SIX.s4], NM.six, [BY.c5], [BY.c1, BY.c2], NM.by),
@@ -382,7 +423,7 @@ const GOALS = [
   ['answer', 'Вопрос — ответ', 'Звучит вариация, ты отвечаешь чем хочешь: её куском, своей фразой, одной длинной нотой.']];
 
 // ---------- состояние
-const S = {route: 'by', part: {by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', lh: 'bass', hint: 0, pool: ['skel', 'oct'], turn: false,
+const S = {route: 'by', part: {and: 'theme', by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', lh: 'bass', hint: 0, pool: ['skel', 'oct'], turn: false,
   tempo: 60, snd: {L: true, R: true, M: true}, ok: {}};
 try {
   const old = JSON.parse(localStorage.getItem('seven-chords') || '{}');
@@ -1002,7 +1043,7 @@ new ResizeObserver(() => { if (!playing) idle(); }).observe($('fig').parentEleme
 build(); buildPicks();
 refresh(1);
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-22 22:51';
+const BUILD = '2026-12-25 22:16';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
