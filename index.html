@@ -21,6 +21,7 @@
 --display:Montserrat,"Helvetica Neue",Arial,sans-serif;--text:Lora,Georgia,serif}
 :root[data-route="and"]{--field:#3f5a94;--deep:#2a3f6d;--soft:#dfe6f4}
 :root[data-route="al"]{--field:#76543c;--deep:#523826;--soft:#f0e4da}
+:root[data-route="dnc"]{--field:#3a3a44;--deep:#24242b;--soft:#e4e4ea}
 :root[data-route="six"]{--field:#3a7a72;--deep:#25554f;--soft:#dcebe8}
 :root[data-route="rain"]{--field:#474d63;--deep:#2f3447;--soft:#e0e2ea}
 :root[data-route="mix"]{--field:#6a5062;--deep:#493644;--soft:#ecdfe7}
@@ -262,12 +263,12 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 <p>У левой руки три ступени. «Бас» — одна нижняя нота на аккорд; по ней слышно, куда ведёт музыка, например A → D → G → C. «Аккорды» — три клавиши разом. «Как в записи» — весь рисунок из оригинала; у Bygone Days его нет. Тяга — в басу: когда слышишь её, аккорды уже не зубрёжка.</p>
 <p>Круг — цепочка аккордов, которая повторяется. Такт — одна её клетка: нажми на неё, и повторяться будет только она. Запись C/G значит: аккорд C, а в басу нота G.</p>
 <p>Кнопка «Микрофон» включает проверку: приложение отмечает, взял ли ты нужную клавишу. Пока круг не запущен, оно ждёт тебя и идёт дальше после верной ноты. Когда круг идёт, оно считает верные ноты; знак ✓ после счёта значит, что круг сыгран чисто. Руку, которую проверяет, приложение само не играет. Соседнюю клавишу оно отличает надёжно, а ноту, которую в тот же миг берёт другая рука октавой ниже, может засчитать. Работает в браузере; в приложении Claude микрофон недоступен.</p>
-<p>Anduin звучит в ми миноре, как в записи. Allods тоже в ми миноре, в записи он на полтона выше. Три последние части Anduin — твоя мелодия от B, ритм подогнан под такты. Сначала она как есть, потом с добавленной F♯, потом над аккордами темы. Bygone Days, The Sixth Station и It’s Raining перенесены в до мажор и ля минор: так почти всё лежит на белых клавишах, и между этими тремя можно переходить без остановки. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Вся Bygone Days снята с концертной версии; с части «Саксофон» и до конца она в фа мажоре. Клавиша C4 с красной чертой — середина клавиатуры.</p>
+<p>Anduin звучит в ми миноре, как в записи. Allods тоже в ми миноре, в записи он на полтона выше. Три последние части Anduin — твоя мелодия от B, ритм подогнан под такты. Сначала она как есть, потом с добавленной F♯, потом над аккордами темы. Bygone Days, The Sixth Station и It’s Raining перенесены в до мажор и ля минор: так почти всё лежит на белых клавишах, и между этими тремя можно переходить без остановки. В записях они звучат в си-бемоль мажоре, ми миноре и до миноре. Вся Bygone Days снята с концертной версии; с части «Саксофон» и до конца она в фа мажоре. Devils Never Cry — медленная версия для пианино: ля минор и мелодии как в оригинале, а куплетов нет. Клавиша C4 с красной чертой — середина клавиатуры.</p>
 <p id="verIn"></p>
 </div>
 </dialog>
 
-<script src="listen.js?v=202612282052"></script>
+<script src="listen.js?v=202612282109"></script>
 <script>
 'use strict';
 {
@@ -293,6 +294,7 @@ Object.entries({
   'F7':'F A C Eb|G', 'Bb6':'Bb D F G|C', 'D7sus4':'D G A C|E', 'G/B':'G B D|C',
   'Em':'E G B|F#', 'C':'C E G|D', 'D':'D F# A|E', 'Bm':'B D F#|C#', 'A':'A C# E|B', 'F#m':'F# A C#|G#',
   'A7':'A C# E G|Bb', 'C/E':'C E G|D', 'E/G#':'E G# B|F#', 'Bb7':'Bb D F Ab|C', 'Eb7':'Eb G Bb Db|F', 'C/Bb':'C E G Bb|D', 'F':'F A C|G', 'Bb/D':'Bb D F|C', 'A/C#':'A C# E|B', 'A7sus4':'A D E G|B', 'Bb/Ab':'Bb D F Ab|C', 'F#7':'F# Bb C# E|G#', 'B7':'B Eb F# A|C#', 'Bbdim7':'Bb C# E G|C', 'F#6':'F# Bb C# Eb|G#',
+  'Am':'A C E|B', 'Bm7♭5/A':'B D F A|C', 'G#dim7/A':'G# B D F|A', 'D7':'D F# A C|E', 'B7/D#':'B Eb F# A|C', 'E7sus4':'E A B D|F', 'A5':'A E|Bb', 'D7/A':'D F# A C|E', 'D6/A':'D F# A B|E', 'E7/A':'E G# B D|F', 'Dm':'D F A|E', 'Am/E':'A C E|B',
   'C/G':'C E G|D', 'Em/B':'E G B|F#', 'Em/G':'E G B|F#'
 }).forEach(([k, v]) => { const [t, c] = v.split('|'); CHORD[k] = {t: t.split(' ').map(pc), k: c.split(' ').map(pc)}; });
 const kind = (ch, n) => CHORD[ch].k.includes(n % 12) ? 'K' : CHORD[ch].t.includes(n % 12) ? 'S' : 'T';
@@ -409,7 +411,79 @@ const AL = {
   q2: cell('C/G:2|Em/G:2', '1 G3 C4 G4 2, 3 G3 B3 E4 2', '1 G5 1, 2 F#5 .5, 2.5 E5 .5, 3 B4 1, 4 A4 1', 'Самая высокая нота G, от неё спуск до A.'),
   q3: cell('C/G:6|D:2', '1 G3 6, 1.1 C4 5.9, 1.2 E4 5.8, 7 D3 2, 7.1 A3 1.9, 7.2 D4 1.8', '1.3 G4 5.7, 7.3 F#4 1.7', 'Снова долгая G. В конце наверху F♯.')
 };
-const NM = {al: 'Allods', and: 'Anduin', by: 'Bygone Days', six: 'The Sixth Station', rain: 'It’s Raining Somewhere Else'};
+// ---------- Devils Never Cry (Devil May Cry 3), медленная версия для пианино. Ля минор, как в оригинале.
+// Ноты сверены по независимым переложениям: фигура органа — по трём, голос, рок-тема и колыбельная — по двум. Такты 6–8 хора есть только в одном (в другом иначе). Записи под рукой не было.
+// Форма, мелодии и аккорды из оригинала; темп медленнее, рок-тема без ударных, во втором её круге бас идёт, как в балладе.
+const EI = s => s.split(' ').map((n, i) => `${1 + i / 2} ${n} .5`).join(', ');
+const low = (ch, b) => { let t = 1; return ch.split('|').map((s, i) => { const d = +(s.split(':')[1] || 4), o = `${t} ${b.split(' ')[i]} ${d}`; t += d; return o; }).join(', '); };
+const dn = a => a.map(([ch, b, m, w]) => cell(ch, low(ch, b), m, w));
+const W3 = {am: 'Am:3', b: 'Bm7♭5/A:3', g: 'G#dim7/A:3', bg: 'Bm7♭5/A:2|G#dim7/A:1', d: 'D7:3', gb: 'G/B:2|B7/D#:1', e: 'E7:3', se: 'E7sus4:2|E7:1'};
+const DNC = {
+  organ: dn([
+    [W3.am, 'A2', EI('A4 G#4 A4 B4 C5 E5'), 'Фигура органа. Ровно и тихо, рука почти не поднимается.'],
+    [W3.b, 'A2', EI('F5 E5 D5 C5 B4 A4'), 'С вершины F вниз по соседним клавишам.'],
+    [W3.g, 'A2', EI('G#4 F#4 G#4 A4 B4 C5'), 'Снова вверх. Бас всё ещё стоит на A.'],
+    [W3.am, 'A2', EI('E5 D5 C5 B4 A4 G4'), 'И снова вниз, теперь от E.'],
+    [W3.d, 'D3', EI('F#4 E4 F#4 G4 A4 B4'), 'Бас впервые сдвинулся. F♯ вместо F: на такт становится светлее.'],
+    [W3.gb, 'B2 D#3', EI('D5 C5 B4 A4 G#4 F4'), 'Бас шагает к E.'],
+    [W3.e, 'E3', EI('E4 D#4 E4 F#4 G#4 B4'), 'Самое низкое место фигуры. Отсюда тянет домой.'],
+    [W3.am, 'A2', EI('C5 B4 A4 G#4 A4 B4'), 'Дом. Две последние ноты зовут по новой.']]),
+  voice: dn([
+    [W3.am, 'A2', '2 A4 2', 'Голос входит на два. Одна нота.'],
+    [W3.b, 'A2', '1 A4 2, 3 B4 1', 'Та же A и шаг вверх.'],
+    [W3.bg, 'A2 A2', '1 A4 2, 3 G#4 1', 'Опять A и шаг вниз. Голос ходит вокруг одной клавиши.'],
+    [W3.am, 'A2', '1 B4 2, 3 A4 1', 'B садится на A.'],
+    [W3.d, 'D3', '2 C5 1, 3 D5 1', 'Впервые выше, вместе с басом.'],
+    [W3.gb, 'B2 D#3', '1 C5 1, 2 B4 1, 3 A4 1', 'По ступеням обратно.'],
+    [W3.se, 'E3 E2', '1 A4 2, 3 G#4 1', 'A задерживается и только потом уступает G♯.'],
+    [W3.am, 'A2', '1 B4 2, 3 A4 1', 'Дом.']]),
+  choir: dn([
+    [W3.am, 'A2', '2 E5 1, 3 E5 1', 'Хор вступает выше.'],
+    [W3.b, 'A2', '1 F5 1, 2 D5 1, 3 B4 1', 'Шаг вверх на F и спуск через клавишу.'],
+    [W3.g, 'A2', '2 F5 2', 'Скачок обратно на F.'],
+    [W3.am, 'A2', '1 E5 3', 'E на весь такт. Дай ей прозвенеть.'],
+    [W3.d, 'D3', '2 C5 1, 3 D5 1', 'Как у голоса.'],
+    [W3.gb, 'B2 D#3', '1 F5 1, 2 E5 2', 'В первый раз фраза уходит вверх.'],
+    [W3.se, 'E3 E2', '1 C5 2, 3 B4 1', 'Спуск к дому.'],
+    [W3.am, 'A2', '1 D5 2, 3 C5 1', 'Остановка на C, а не на A: фраза не закончена.'],
+    [W3.am, 'A2', '2 E5 1, 3 E5 1', 'Всё сначала.'],
+    [W3.b, 'A2', '1 F5 1, 2 D5 1, 3 B4 1'],
+    [W3.g, 'A2', '2 F5 2'],
+    [W3.am, 'A2', '1 E5 3'],
+    [W3.d, 'D3', '2 C5 1, 3 D5 1'],
+    [W3.gb, 'B2 D#3', '1 C5 1, 2 B4 1, 3 A4 1', 'Теперь вниз, как пел голос.'],
+    [W3.se, 'E3 E2', '1 D5 3', 'Одна нота поверх двух аккордов.'],
+    [W3.am, 'A2', '1 F5 2, 3 E5 1', 'Конец наверху, на E. Вопрос остаётся открытым.']]),
+  riff: dn([
+    ['A5', 'A2', '1 A3 1.5, 2.5 Bb3 1.5, 4 G3 1', 'Гитарный рифф, только шёпотом: одна клавиша за раз, низко, с педалью.'],
+    ['A5', 'A2', '1 G3 .5, 1.5 A3 1, 2.5 C4 1.5, 4 G#3 .5, 4.5 G3 .5', 'Тот же ритм, но выше: до C и сползание вниз.'],
+    ['A5', 'A2', '1 A3 1.5, 2.5 Bb3 1.5, 4 G3 1', 'B♭ — чужая нота, больше её нигде в пьесе нет. В ней вся тень.'],
+    ['A5', 'A2', '1 G3 .5, 1.5 A3 2, 3.5 G#3 .5, 4 G3 1', 'Почти стоит на месте. Дальше тишина и тема.']]),
+  lull: dn([
+    [W3.am, 'A2', '1 A4 1, 2 E5 2', 'Та же рок-тема на три счёта. Так её поют в конце самой песни.'],
+    [W3.b, 'A2', '1 F5 1, 2 D5 2'],
+    [W3.g, 'A2', '1 A4 1, 2 G#4 1, 3 F5 1', 'Большой скачок с G♯ на F.'],
+    [W3.am, 'A2', '1 E5 1, 2 C5 2'],
+    [W3.d, 'D3', '1 F#4 1, 2 C5 1, 3 D5 1', 'F♯ снизу, потом C и D.'],
+    [W3.gb, 'B2 D#3', '1 C5 1, 2 B4 1, 3 A4 1', 'Здесь тема превращается в мелодию голоса из начала.'],
+    [W3.se, 'E3 E2', '1 A4 2, 3 G#4 1'],
+    [W3.am, 'A2', '1 B4 2, 3 A4 1', 'Дом.'],
+    [W3.am, 'A2', '1 A4 1, 2 E5 2', 'Последний раз, ещё тише.'],
+    [W3.b, 'A2', '1 F5 1, 2 D5 2'],
+    [W3.g, 'A2', '1 A4 1, 2 G#4 1, 3 F5 1'],
+    [W3.am, 'A2', '1 E5 1, 2 C5 2'],
+    [W3.d, 'D3', '1 F#4 1, 2 C5 1, 3 D5 1'],
+    ['Dm:3', 'D3', '1 F5 1, 2 E5 1, 3 D5 1', 'Вместо спуска подъём на F. Аккорд темнеет: D, но уже минорный.'],
+    ['Am/E:2|E7:1', 'E3 E3', '1 C5 2, 3 B4 1', 'Замедляйся.'],
+    [W3.am, 'A2', '1 A4 3', 'A. Держи, пока не стихнет.']])
+};
+const DT = [['1 A4 1.5, 2.5 E5 2.5', 'Главная тема рок-части. Скачок вверх с A на E.'], ['1 F5 1.5, 2.5 D5 2.5', 'Ещё шаг вверх, на F, и вниз.'], ['1 A4 1.5, 2.5 G#4 1.5, 4 F5 1', 'A сползает на G♯, и сразу скачок на F.'], ['1 E5 1.5, 2.5 C5 2.5', 'F садится на E, дальше вниз на C.'],
+  ['1 F#4 1.5, 2.5 C5 2.5', 'С F♯ наверх. Самый светлый такт темы.'], ['1 D5 1.5, 2.5 B4 2.5', 'Качается между D и B.'], ['1 D5 1.5, 2.5 B4 1.5, 4 D5 1', 'И ещё раз.'], ['1 C5 1.5, 2.5 A4 2.5', 'Дом.']];
+// первый круг: бас стоит на A, как в записи; второй: идёт, как в балладе
+DNC.stand = dn(['Am', 'Bm7♭5/A', 'G#dim7/A', 'Am', 'D7/A', 'D6/A', 'E7/A', 'Am'].map((c, i) => [c, 'A2', ...DT[i]]));
+DNC.walk = dn([['Am', 'A2'], ['Bm7♭5/A', 'A2'], ['G#dim7/A', 'A2'], ['Am', 'A2'], ['D7', 'D3'], ['G/B:2|B7/D#:2', 'B2 D#3'], ['E7', 'E3'], ['Am', 'A2']].map((c, i) => [...c, DT[i][0], {4: 'Мелодия та же, а бас наконец сдвинулся на D.', 5: 'Он идёт дальше: B, E♭.', 6: 'И приходит на E.', 7: 'Дом.'}[i]]));
+const DNB = [['organ', 'Орган'], ['voice', 'Голос'], ['choir', 'Хор'], ['riff', 'Рифф'], ['stand', 'Тема, бас стоит'], ['walk', 'Тема, бас идёт'], ['lull', 'Колыбельная']].map(([k, n]) => ({k, n, cells: DNC[k]}));
+const NM = {dnc: 'Devils Never Cry', al: 'Allods', and: 'Anduin', by: 'Bygone Days', six: 'The Sixth Station', rain: 'It’s Raining Somewhere Else'};
 const one = (n, lh, cells) => ({n, lh, blocks: [{n: '', cells}]});
 const join = (n, a, an, m, b, bn) => ({n, lh: 'Следи, где меняется рисунок левой руки. Это и есть переход между пьесами.', blocks: [{n: an, cells: a}, {n: 'Мост', cells: m}, {n: bn, cells: b}]});
 // ---------- Bygone Days целиком: 87 тактов концертной версии 2008 года, номера тактов как в нотах.
@@ -537,6 +611,7 @@ const ROUTE = {
     theme: one('Весь перебор', '', [AL.p1, AL.p2, AL.p3, AL.q1, AL.q2, AL.q3]),
     one: one('Первая фраза', '', [AL.p1, AL.p2, AL.p3]),
     two: one('Вторая фраза', '', [AL.q1, AL.q2, AL.q3])}},
+  dnc: {n: NM.dnc, bpm: 84, two: true, parts: Object.assign({all: {n: 'Вся пьеса', lh: '', blocks: DNB}}, ...DNB.map(b => ({[b.k]: one(b.n, '', b.cells)})))},
   mix: {n: 'Мосты', bpm: 80, parts: {
     'by-six': join('Bygone → Sixth', [BY.c4, MX.cmaj], NM.by, [MX.gb], [SIX.s1, SIX.s2], NM.six),
     'six-by': join('Sixth → Bygone', [SIX.s3, SIX.s4], NM.six, [BY.c5], [BY.c1, BY.c2], NM.by),
@@ -575,7 +650,7 @@ const GOALS = [
   ['answer', 'Вопрос — ответ', 'Звучит вариация, ты отвечаешь чем хочешь: её куском, своей фразой, одной длинной нотой.']];
 
 // ---------- состояние
-const S = {route: 'by', part: {al: 'theme', and: 'theme', by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', lh: 'bass', hint: 0, pool: ['skel', 'oct'], turn: false,
+const S = {route: 'by', part: {dnc: 'voice', al: 'theme', and: 'theme', by: 'theme', six: 'theme', rain: 'theme', mix: 'by-six'}, mode: 'theme', lh: 'bass', hint: 0, pool: ['skel', 'oct'], turn: false,
   tempo: 60, snd: {L: true, R: true, M: true}, ok: {}};
 try {
   const old = JSON.parse(localStorage.getItem('seven-chords') || '{}');
@@ -597,7 +672,7 @@ let seq = [], pin = null, octShift = 0;
 function build() {
   seq = [];
   let bar = 0;
-  part().blocks.forEach((b, bi) => b.cells.forEach((c, j) => { seq.push({c, bi, j, bar}); bar += c.b / 4; }));
+  part().blocks.forEach((b, bi) => b.cells.forEach((c, j) => { seq.push({c, bi, j, bar}); bar += c.b === 3 ? 1 : c.b / 4; }));
   if (pin !== null && pin >= seq.length) pin = null;
   // другая октава: вверх, если тема помещается на клавиатуре, иначе вниз
   const fits = d => seq.every(it => !it.c.m.length || (d > 0 ? Math.max(...it.c.m.map(o => o.n)) + 12 <= HI : Math.min(...it.c.m.map(o => o.n)) - 12 > Math.max(...it.c.lh.map(o => o.n))));
@@ -683,6 +758,7 @@ function lhGroups(c) {
   gs.forEach((g, i) => { g.i = (again ? i % h : i) + 1; });
   return c.lgs[lhNow()] = gs;
 }
+const meter = c => c.b === 3 ? 3 : 4;   // такт на три счёта или на четыре
 const checking = () => S.mode !== 'free';
 // Ступени левой руки. «Бас»: нижняя нота, с которой в записи начинается аккорд. «Простые аккорды»: трезвучие
 // от основного тона, в октаве под средней C. И то и другое берётся раз на аккорд и ещё раз через каждые
@@ -871,15 +947,15 @@ function addSeg() {
   const ped = o => { const sub = chordAt(c, o.t); return Math.max(o.d, sub.t + sub.b - o.t); };
   lh.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'L', v: o.sz > 1 ? (lhNow() === 'simple' ? .42 : .34) : o.n === low ? .7 : .5}));
   g.ns.forEach(o => ev.push({b: st0 + o.t, n: o.n, d: o.d, p: ped(o), h: 'R', v: .42, q: yours}));
-  for (let t = 0; t < c.b; t++) ev.push({b: st0 + t, h: 'M', a: t % 4 === 0, t: t % 4});
+  for (let t = 0; t < c.b; t++) ev.push({b: st0 + t, h: 'M', a: t % 4 === 0, t: t % 4, m: meter(c)});
   ev.sort((x, y) => x.b - y.b);
 }
 function start() {
   audio(); stopAll(); wt = null;
   let i = 0; for (let n = LO; n <= HI; n++) setTimeout(() => str(n), i++ * 8);
   playing = true; segs = []; ev = []; cur = null; curSub = -1; idx = 0; passVar = {}; tip0 = Math.floor(Math.random() * TIPS.length);
-  hearReset(); b0 = -4; base = ac.currentTime + .15; lastT = ac.currentTime;
-  for (let t = -4; t < 0; t++) ev.push({b: t, h: 'M', a: t === -4, t: t + 4, pre: 1});
+  const pre = meter(seq[pin || 0].c); hearReset(); b0 = -pre; base = ac.currentTime + .15; lastT = ac.currentTime;
+  for (let t = -pre; t < 0; t++) ev.push({b: t, h: 'M', a: t === -pre, t: t + pre, m: pre, pre: 1});
   while (segs.length < 3) addSeg();
   view(segs[0], 0, segs[1]); timer = setInterval(tick, 25); frame(); $('play').textContent = 'Стоп';
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l, () => {}); } catch (e) {}
@@ -910,7 +986,7 @@ function frame() {
     const e = ev[0];
     if (!e.s) { tick(); if (!e.s) break; }
     ev.shift();
-    if (e.h === 'M') beat(e.t); else if (e.h === 'L' || (S.mode !== 'left' && !e.q)) press(e.n, Math.max(.12, e.d * spb() - .06));
+    if (e.h === 'M') beat(e.t, e.m); else if (e.h === 'L' || (S.mode !== 'left' && !e.q)) press(e.n, Math.max(.12, e.d * spb() - .06));
   }
   const j = segs.findIndex(g => b >= g.st && b < g.st + g.b);
   if (j >= 0) {
@@ -926,7 +1002,7 @@ function frame() {
 let clock = 0, shown = '';
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function halt() { stopAll(); clock = 0; shown = ''; save(); }
-function beat(t) { let h = ''; for (let i = 0; i < 4; i++) h += `<i class="${i === t ? 'on' : ''}"></i>`; $('beats').innerHTML = h; }
+function beat(t, m) { let h = ''; for (let i = 0; i < (m || meter(seq[pin || 0].c)); i++) h += `<i class="${i === t ? 'on' : ''}"></i>`; $('beats').innerHTML = h; }
 
 // ---------- что на экране
 function view(g, si, nx, sameCell) {
@@ -1185,7 +1261,7 @@ function refresh(re) {
   }
   hearText();
 }
-group('routes', Object.entries(ROUTE).map(([k, r]) => [k, {six: 'Sixth Station', rain: 'Raining'}[k] || r.n]), k => { halt(); S.route = k; pin = null; build(); buildPicks(); refresh(1); });
+group('routes', Object.entries(ROUTE).map(([k, r]) => [k, {dnc: 'Devils', six: 'Sixth Station', rain: 'Raining'}[k] || r.n]), k => { halt(); S.route = k; pin = null; build(); buildPicks(); refresh(1); });
 group('modes', MODES, k => { S.mode = k; refresh(1); });
 group('hints', HINT.map((t, i) => [i, t]), k => { S.hint = +k; refresh(1); });
 group('lh', LHS, k => { S.lh = k; refresh(1); });
@@ -1213,7 +1289,8 @@ const LANES = {
   yours: {n: 'Твоя от B', r: 'and', p: ['yours'], home: 'B4'},
   by: {n: NM.by, r: 'by', p: ['theme', 'rise', 'end'], home: 'C5'},
   six: {n: NM.six, r: 'six', p: ['theme', 'bells', 'fall'], home: 'A4'},
-  rain: {n: NM.rain, r: 'rain', p: ['theme', 'end'], home: 'A4'}
+  rain: {n: NM.rain, r: 'rain', p: ['theme', 'end'], home: 'A4'},
+  dnc: {n: NM.dnc, r: 'dnc', p: ['voice', 'lull'], home: 'A4'}
 };
 for (const k in LANES) {
   const L = LANES[k]; L.home = N(L.home); L.ns = []; L.ch = []; L.lh = []; let t0 = 0;
@@ -1382,7 +1459,7 @@ new ResizeObserver(() => { if ($('mel').open) melDraw(); }).observe($('lanes'));
 build(); buildPicks();
 refresh(1);
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-28 20:52';
+const BUILD = '2026-12-28 21:09';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
