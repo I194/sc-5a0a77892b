@@ -16,8 +16,9 @@ const plain = url => { const u = new URL(url); u.search = ''; return u.href; };
 
 async function fresh(request) {
   try {
-    // сеть есть, но не отвечает: через четыре секунды показываем сохранённое
-    const reply = await Promise.race([fetch(request.url, {cache: 'no-store'}), new Promise((_, no) => setTimeout(no, 4000))]);
+    // сеть есть, но не отвечает: через четыре секунды показываем сохранённое. Обновление («?v=…») ждём дольше: сохранённое — это прежняя версия
+    const wait = /[?&]v=/.test(request.url) ? 30000 : 4000;
+    const reply = await Promise.race([fetch(request.url, {cache: 'no-store'}), new Promise((_, no) => setTimeout(no, wait))]);
     if (reply.ok && !reply.redirected) { const copy = reply.clone(); caches.open(CACHE).then(c => c.put(plain(request.url), copy)); }
     return reply;
   } catch (e) {
