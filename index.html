@@ -267,7 +267,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js?v=202612282041"></script>
+<script src="listen.js?v=202612282052"></script>
 <script>
 'use strict';
 {
@@ -1382,7 +1382,7 @@ new ResizeObserver(() => { if ($('mel').open) melDraw(); }).observe($('lanes'));
 build(); buildPicks();
 refresh(1);
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-28 20:41';
+const BUILD = '2026-12-28 20:52';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
@@ -1411,9 +1411,16 @@ if (/^\?v=\d+$/.test(location.search)) try { history.replaceState(null, '', loca
 setTimeout(checkUpdate, 800);
 // вернулись в приложение: пробуем обновиться заново, даже если в прошлый раз не вышло
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; try { sessionStorage.removeItem('sc-upd'); } catch (e) {} checkUpdate(); });
-// Страница всегда берётся с сайта. Раньше её копия хранилась на устройстве и застревала: убираем, если осталась.
-try { navigator.serviceWorker.getRegistrations().then(a => a.forEach(r => r.unregister())).catch(() => {}); } catch (e) {}
-try { caches.keys().then(a => a.forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {}
+// Установленное приложение работает без сети. Где сервис-воркеры запрещены (артефакт Claude, файл с диска), это молча не срабатывает.
+try {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Шрифты загрузились раньше, чем включилось хранение: передаём их адреса, чтобы и они остались на устройстве.
+    const fonts = () => navigator.serviceWorker.ready.then(reg => reg.active && reg.active.postMessage({keep:
+      performance.getEntriesByType('resource').map(e => e.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u))})).catch(() => {});
+    if (document.readyState === 'complete') setTimeout(fonts, 2000); else addEventListener('load', () => setTimeout(fonts, 2000));
+  }
+} catch (e) {}
 window.sevenChords = {S, ROUTE, GOALS, VARS, applyGoal, goalNow, start, halt, lhOf, lhGroups, get wt() { return wt; }, get mic() { return mic; }, get ac() { return ac; }, get segs() { return segs; }, get seq() { return seq; }};
 }
 </script>
