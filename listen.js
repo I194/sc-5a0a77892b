@@ -177,7 +177,7 @@
 
   // Ударили ли по клавише n за последние frames кадров.
   // expected: ноты той же руки, которые по заданию берутся вместе с ней. Если среди них есть та, чьим
-  // обертоном могла бы быть n, или «чужие» пики принадлежат им, это не повод для отказа.
+  // обертоном могла бы быть n, или «чужие» пики принадлежат им (или другой руке), это не повод для отказа.
   // along: что в тот же миг берёт другая рука. Её октаву и квинту через октаву от самой ноты
   // не отличить, поэтому они тоже не повод для отказа; более далёкие обертоны отличимы.
   Detector.prototype.struck = function (n, frames, expected, along) {
@@ -190,7 +190,7 @@
       let foreign = 0;
       for (const f of s.subF) {
         let theirs = false;
-        if (expected) for (const m of expected) {
+        for (const m of (expected || []).concat(along || [])) {
           if (m === n) continue;
           const fm = this.freq(m), h = Math.round(f / fm);
           if (h >= 1 && h <= 8 && Math.abs(f / (h * fm) - 1) < 0.02) { theirs = true; break; }
