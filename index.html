@@ -269,7 +269,7 @@ dialog::backdrop{background:rgba(5,12,16,.6)}
 </div>
 </dialog>
 
-<script src="listen.js?v=202612301415"></script>
+<script src="listen.js?v=202612311544"></script>
 <script>
 'use strict';
 {
@@ -309,11 +309,12 @@ function evs(str) {
   });
   return out.sort((x, y) => x.t - y.t || x.n - y.n);
 }
-// клетка: аккорды «имя:доли|имя:доли», левая рука, мелодия из записи, слова о ней
-function cell(ch, lh, m, w, l) {
+// клетка: аккорды «имя:доли|имя:доли», левая рука, мелодия из записи, слова о ней;
+// r — ноты аккорда, до которых левая не дотягивается: их берёт правая, но это не мелодия
+function cell(ch, lh, m, w, l, r) {
   let t = 0;
   const subs = ch.split('|').map(s => { const [n, b] = s.split(':'); const o = {n, b: +(b || 4), t}; t += o.b; return o; });
-  return {subs, b: t, lh: evs(lh), m: evs(m), w: w || '', l: l || ''};
+  return {subs, b: t, lh: evs(lh), m: evs(m), w: w || '', l: l || '', r: evs(r)};
 }
 const chordAt = (c, t) => c.subs.find(s => t < s.t + s.b - 1e-6) || c.subs[c.subs.length - 1];
 const subAt = (c, t) => Math.max(0, c.subs.indexOf(chordAt(c, t)));
@@ -405,10 +406,10 @@ const HB = [['Bm', 'G', 'A', 'F#m', 'Bm'], [yBm, yG, yA, yF, yBm]], HE = [['Em',
 // Allods Online, перебор арфы 0:00–0:21. В записи фа минор, здесь на полтона ниже: ми минор, как Anduin.
 // Аккорд рассыпан снизу вверх, мелодия — его верхняя нота, поэтому она приходит чуть позже счёта.
 const AL = {
-  p1: cell('Em', '1 E3 4, 1.1 B3 3.9, 1.2 G4 3.8', '1.3 B4 2.7, 4 A4 .5, 4.5 B4 .5', 'Аккорд рассыпается снизу вверх. Держи правую педаль: рука отпускает ноты, а они звенят.'),
+  p1: cell('Em', '1 E3 4, 1.1 B3 3.9', '1.3 B4 2.7, 4 A4 .5, 4.5 B4 .5', 'Аккорд рассыпается снизу вверх: левая E и B, правая G и B. Держи правую педаль, чтобы ноты звенели.', '', '1.2 G4 3.8'),
   p2: cell('C:2|Em/B:2', '1 C4 E4 G4 2, 3 B3 E4 G4 2', '1 C5 1, 2 D5 .5, 2.5 C5 .5, 3 B4 1, 4 A4 1', 'Шаг вверх до D, потом вниз до A. В левой меняется одна нота: C → B.'),
   p3: cell('C/G:6|D:2', '1 G3 6, 1.1 C4 5.9, 1.2 E4 5.8, 7 D3 2, 7.1 F#3 1.9, 7.2 A3 1.8', '1.3 G4 5.7, 7.3 D4 1.7', 'G звенит шесть счётов. Потом аккорд D, он ведёт обратно к Em.'),
-  q1: cell('Em', '1 E3 4, 1.1 B3 3.9, 1.2 G4 B4 3.8', '1.3 E5 2.7, 4 D5 .5, 4.5 E5 .5', 'Тот же аккорд, но теперь наверху E.'),
+  q1: cell('Em', '1 E3 4, 1.075 B3 3.925', '1.3 E5 2.7, 4 D5 .5, 4.5 E5 .5', 'Тот же аккорд, но теперь наверху E: левая E и B, правая G, B и E.', '', '1.15 G4 3.85, 1.225 B4 3.775'),
   q2: cell('C/G:2|Em/G:2', '1 G3 C4 G4 2, 3 G3 B3 E4 2', '1 G5 1, 2 F#5 .5, 2.5 E5 .5, 3 B4 1, 4 A4 1', 'Самая высокая нота G, от неё спуск до A.'),
   q3: cell('C/G:6|D:2', '1 G3 6, 1.1 C4 5.9, 1.2 E4 5.8, 7 D3 2, 7.1 A3 1.9, 7.2 D4 1.8', '1.3 G4 5.7, 7.3 F#4 1.7', 'Снова долгая G. В конце наверху F♯.')
 };
@@ -624,7 +625,7 @@ function varFor(pass) {
 }
 function melody(it, pass, vr) {
   const src = S.mode === 'theme' ? it.c.m : S.mode === 'vars' ? VARS[vr].f(it, pass) : [];
-  return src.map(o => ({t: o.t, n: o.n, d: o.d, k: kind(chordAt(it.c, o.t).n, o.n)}));
+  return (src.length ? it.c.r.map(o => ({...o, a: 1})).concat(src) : []).sort((a, b) => a.t - b.t || a.n - b.n).map(o => ({t: o.t, n: o.n, d: o.d, a: o.a, k: kind(chordAt(it.c, o.t).n, o.n)}));
 }
 // Что должен сыграть человек в этой клетке. В «Теме» проверяются обе руки, в «Вариациях» правая, в «Левой руке» левая.
 // Каждая запись — то, что одна рука берёт разом: h рука, i номер в схеме левой, js номера нот мелодии,
@@ -757,7 +758,9 @@ function fig(ns, beats, c) {
   const r = Math.max(6, Math.min(13, (Wd - 36) / beats / 4.4));
   gs.forEach(g => el('line', {x1: X(g.t), x2: X(g.t), y1: 2, y2: H - 2, stroke: '#fff', 'stroke-width': 1.5, opacity: .32}));
   let d = '';
-  ns.forEach((o, i) => {
+  // ноты аккорда в правой руке стоят отдельно: линия ведёт только мелодию
+  ns.filter(o => o.a).forEach(o => el('line', {x1: X(o.t), x2: X(o.t + o.d) - r - 1, y1: Y(o.n), y2: Y(o.n), stroke: '#fff', 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: .4}));
+  ns.filter(o => !o.a).forEach((o, i, ns) => {
     const a = X(o.t), b = Math.max(a, X(o.t + o.d) - r - 1), y = Y(o.n);
     if (!i) d += `M${a} ${y}`; else { const p = ns[i - 1], px = Math.max(X(p.t), X(p.t + p.d) - r - 1); d += `C${(px + a) / 2} ${Y(p.n)} ${(px + a) / 2} ${y} ${a} ${y}`; }
     d += `L${b} ${y}`;
@@ -1225,7 +1228,7 @@ for (const k in LANES) {
   const L = LANES[k]; L.home = N(L.home); L.ns = []; L.ch = []; L.lh = []; let t0 = 0;
   L.p.forEach(p => ROUTE[L.r].parts[p].blocks.forEach(b => b.cells.forEach(c => {
     c.subs.forEach(s => { const own = c.lh.filter(o => o.t >= s.t - 1e-6 && o.t < s.t + s.b - 1e-6); L.ch.push({t: t0 + s.t, b: s.b, n: s.n, bass: Math.min(...own.map(o => o.n))}); });
-    c.lh.forEach(o => { const s = chordAt(c, o.t); L.lh.push({t: t0 + o.t, n: o.n, p: Math.max(o.d, s.t + s.b - o.t), sz: o.sz}); });
+    c.lh.concat(c.r).forEach(o => { const s = chordAt(c, o.t); L.lh.push({t: t0 + o.t, n: o.n, p: Math.max(o.d, s.t + s.b - o.t), sz: o.sz}); });
     c.m.forEach(o => { const s = chordAt(c, o.t); L.ns.push({t: t0 + o.t, n: o.n, d: o.d, p: Math.max(o.d, s.t + s.b - o.t), k: kind(s.n, o.n)}); });
     t0 += c.b;
   })));
@@ -1393,7 +1396,7 @@ new ResizeObserver(() => { if ($('mel').open) melDraw(); }).observe($('lanes'));
 build(); buildPicks();
 refresh(1);
 // Версия страницы: её ставит deploy.sh. Сайт сам подтягивает новую, когда она есть и ничего не играет.
-const BUILD = '2026-12-30 14:15';
+const BUILD = '2026-12-31 15:44';
 let newer = '';
 function verShow() {
   const m = /^\d+-(\d+)-(\d+) (\d+:\d+)$/.exec(BUILD);
